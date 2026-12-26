@@ -17,7 +17,7 @@ export async function start() {
   db.on(`${base}/players`, v => { players = v || {}; ensureVip(); draw(); });
   db.on(`${base}/votes`, v => { votes = v || {}; draw(); checkVotes(); });
   db.on(`${base}/guess`, v => { guess = v; if (v && pub.phase === "guess") finish(v); });
-  db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) command(c.do); });
+  db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) c.do === "vip" ? passVip(c.to, c.ok) : command(c.do); });
   if (pub.phase === "chart") later(showVerdict, CHART_MS);
   if (pub.phase === "verdict") later(() => setPub({ phase: "guess" }), VERDICT_MS);
   draw();
@@ -45,6 +45,12 @@ async function setPub(patch) {
 function ensureVip() {
   const first = ids()[0] || null;
   if (pub && first && !ids().includes(pub.vip)) setPub({ vip: first });
+}
+// A játékmester válasza egy átadási kérésre.
+function passVip(to, ok) {
+  const ask = players[to]?.ask;
+  if (!ask || !ids().includes(to)) return;
+  setPub({ handled: { ...pub.handled, [to]: ask }, ...(ok ? { vip: to } : {}) });
 }
 function command(c) {
   if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();

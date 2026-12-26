@@ -14,7 +14,9 @@ export async function start(code) {
   db.on(`${base}/votes/${db.uid}`, v => { myVote = v; draw(); });
 }
 
-const send = c => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now() });
+const send = (c, extra) => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now(), ...extra });
+// Függő kérés: aktív játékos kérte, és a játékmester még nem válaszolt rá.
+const asking = id => id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
 const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
 
 // Egy koppintás = leadva; a többi gomb azonnal letiltódik.
@@ -76,6 +78,14 @@ function draw() {
 
   if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 
+  if (vip) {
+    const who = Object.keys(players).filter(asking).sort((a, b) => players[a].ask - players[b].ask)[0];
+    if (who) h = h.replace(me, `${me}<div class="ask"><p><b>${name(who)}</b> átvenné a játékmester szerepet. Átadod?</p>
+      <div><button data-pass="${who}" data-ok="1">Átadom</button> <button class="ghost" data-pass="${who}">Nem</button></div></div>`);
+  } else h += asking(db.uid) ? `<p class="small">Kérés elküldve, várjuk a játékmestert…</p>`
+    : `<button class="ghost small" data-ask>🎩 Legyek én a játékmester</button>`;
+  if (vip && p !== "clue") h = h.replace(me, `${me}<p class="small">🎩 Te vagy a játékmester</p>`);
+
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
   shown = key;
@@ -83,6 +93,8 @@ function draw() {
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => send("reset")));
   if ($("[data-help]")) $("[data-help]").onclick = showHelp;
+  document.querySelectorAll("[data-pass]").forEach(b => b.onclick = () => send("vip", { to: b.dataset.pass, ok: !!b.dataset.ok }));
+  if ($("[data-ask]")) $("[data-ask]").onclick = () => db.set(`${base}/players/${db.uid}`, { ...players[db.uid], ask: Date.now() });
   tapOnce("vote", v => db.set(`${base}/votes/${db.uid}`, v));
   tapOnce("guess", v => db.set(`${base}/guess`, v));
   if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };
