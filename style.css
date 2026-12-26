@@ -65,3 +65,11 @@ input{text-align:center;font-size:1.3rem}
 @keyframes flip{from{opacity:0;transform:rotateX(90deg)}}
 @keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
 @keyframes bob{50%{transform:translateY(-2vh) rotate(-6deg)}}
+
+/* háttérkép, sötét fátyollal az olvashatóságért */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(10,24,22,.45),rgba(10,24,22,.68)),url(bg.jpg) center/cover no-repeat}
+h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.cell,.chips li,.score li{background:rgba(29,51,43,.92)}
+.chips li.done,.cell.hit{background:var(--acc)}
+.cell.miss{background:var(--alt)}
+@media (orientation:portrait){body::before{background-position:center,22% center}}
