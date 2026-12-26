@@ -153,6 +153,8 @@ const joinUrl = () => `${location.origin}${location.pathname}?szoba=${code}`;
 function showQr() {
   const o = document.createElement("div");
   o.id = "qrpop";
+  // Beágyazott stílus: régi, gyorsítótárazott style.css mellett is a képernyő elé kerüljön.
+  o.style.cssText = "position:fixed;inset:0;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1816;color:#f3f7ee";
   o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p>`;
   o.onclick = () => o.remove();
   document.body.append(o);
