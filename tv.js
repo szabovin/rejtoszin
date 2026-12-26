@@ -65,7 +65,7 @@ async function reset() {
   await db.set(`${base}/private`, null);
   await db.set(`${base}/secret`, null);
   await setPub({
-    phase: "lobby", game: (pub.game || 0) + 1, vip: null, round: 0, used: [], score: null, speakers: null, spoke: null, order: null, names: null,
+    phase: "lobby", game: (pub.game || 0) + 1, vip: null, round: 0, used: [], score: null, voted: null, speakers: null, spoke: null, order: null, names: null,
     tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
   });
 }
@@ -106,7 +106,7 @@ async function deal(sameRound) {
     phase: "clue", round, deal: n, topic: topic.name, words: topic.words,
     order, speakers: talk, spoke,
     names: Object.fromEntries(list.map(id => [id, players[id]?.name ?? pub.names[id]])),
-    used: [...(used.length >= topics.length ? [] : used), ti],
+    used: [...(used.length >= topics.length ? [] : used), ti], voted: null,
     tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
   });
 }
@@ -120,7 +120,7 @@ async function tally() {
   tallying = true;
   const count = Object.fromEntries(speakers().map(id => [id, 0]));
   Object.values(votes).forEach(v => { if (v in count) count[v]++; });
-  await setPub({ phase: "chart", tally: count });
+  await setPub({ phase: "chart", tally: count, voted: { ...votes } });
   tallying = false;
   later(showVerdict, CHART_MS);
 }

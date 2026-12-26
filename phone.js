@@ -66,6 +66,13 @@ function draw() {
     else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
   } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}${modeBtn}`;
 
+  // Ki szavazott rám? Csak a leleplezés után.
+  if ((p === "guess" || p === "result") && inRound && (pub.speakers || pub.order).includes(db.uid)) {
+    const who = Object.keys(pub.voted || {}).filter(id => pub.voted[id] === db.uid);
+    h += who.length ? `<div class="accusers"><p>Rád szavazott:</p><h2>${who.map(name).join(", ")}</h2><p>Lehet őket leszidni 😤</p></div>`
+      : `<div class="accusers"><p>Senki nem szavazott rád 😇</p></div>`;
+  }
+
   if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 
   const key = pub.n + h;
