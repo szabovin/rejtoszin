@@ -1,0 +1,84 @@
+import { connect } from "./db.js";
+import { $, esc, pick, render } from "./util.js";
+
+let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, choice = null, shown = "";
+
+export async function start(code) {
+  document.body.className = "phone";
+  db = await connect();
+  base = `rooms/${code}`;
+  if (!await db.get(`${base}/host`)) return render(`<h2>Nincs ilyen szoba: ${esc(code)}</h2>`);
+  db.on(`${base}/public`, v => { pub = v; draw(); });
+  db.on(`${base}/players`, v => { players = v || {}; draw(); });
+  db.on(`${base}/private/${db.uid}`, v => { mine = v; draw(); });
+  db.on(`${base}/votes/${db.uid}`, v => { myVote = v; draw(); });
+}
+
+const send = c => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now() });
+const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
+
+function join() {
+  if ($("#name")) return;
+  render(`<h1>Rejtőszín</h1><input id="name" maxlength="14" placeholder="Neved" value="${esc(localStorage.rszName || "")}"><button id="go">Beszállok</button>`);
+  $("#go").onclick = () => {
+    const n = $("#name").value.trim();
+    if (!n) return;
+    localStorage.rszName = n;
+    db.set(`${base}/players/${db.uid}`, { name: n, t: Date.now() });
+  };
+}
+
+function draw() {
+  if (!pub || spinning) return;
+  if (!players[db.uid]) return join();
+  const p = pub.phase, vip = pub.vip === db.uid, inRound = pub.order?.includes(db.uid);
+  const vipBtn = (c, l) => vip ? `<button class="ghost" data-c="${c}">${l}</button>` : "";
+  const me = `<p class="me">${esc(players[db.uid].name)}</p>`;
+  let h = me;
+
+  if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}`;
+  else if (!inRound) h += `<h2>Folyik a kör, a következőbe beszállsz.</h2>${vipBtn("start", "Következő kör")}`;
+  else if (p === "clue") {
+    if (mine?.round !== pub.round) return;
+    if (spun !== pub.round) return spin();
+    h += card() + vipBtn("vote", "Szavazás indítása");
+  } else if (p === "vote") {
+    if (myVote) h += `<h2>Leadtad: ${name(myVote)}</h2><p>Várjuk a többieket…</p>`;
+    else h += `<h2>Ki a kaméleon?</h2><div class="list">${pub.order.filter(id => id !== db.uid).map(id =>
+      `<button class="opt ${choice === id ? "sel" : ""}" data-pick="${id}">${name(id)}</button>`).join("")}</div>
+      <button id="submit" ${pub.order.includes(choice) ? "" : "disabled"}>Szavazok</button>`;
+  } else if (p === "chart" || p === "verdict") h += `<h2>Nézd a TV-t! 👀</h2>`;
+  else if (p === "guess") {
+    if (mine?.cham) h += `<h2>Mi volt a szó?</h2><div class="words">${pub.words.map(w =>
+      `<button class="opt ${choice === w ? "sel" : ""}" data-pick="${esc(w)}">${esc(w)}</button>`).join("")}</div>
+      <button id="guess" ${pub.words.includes(choice) ? "" : "disabled"}>Ez a tippem</button>`;
+    else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
+  } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}`;
+
+  const key = pub.n + h;
+  if (key === shown && $(".me")) return;
+  shown = key;
+  render(h);
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+  document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { choice = b.dataset.pick; draw(); });
+  if ($("#submit")) $("#submit").onclick = () => { const v = choice; choice = null; db.set(`${base}/votes/${db.uid}`, v); };
+  if ($("#guess")) $("#guess").onclick = () => { $("#guess").disabled = true; db.set(`${base}/guess`, choice); };
+  if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };
+}
+
+const card = () => `<button id="card" class="card">${hidden ? "🙈" : mine.cham ? "🦎<br>Te vagy a KAMÉLEON" : esc(mine.word)}</button>
+  <p>${esc(pub.topic)} · koppints az elrejtéshez</p>`;
+
+// A kaméleonnál is ugyanúgy pörög, hogy a szomszéd ne vegye észre.
+function spin() {
+  spinning = true; hidden = false; choice = null; shown = "";
+  const round = pub.round, words = pub.words;
+  render(`<p class="me">${esc(players[db.uid].name)}</p><div class="card spin" id="s"></div><p>Pörög…</p>`);
+  let i = 0;
+  const step = () => {
+    $("#s").textContent = pick(words);
+    if (++i < 20) return setTimeout(step, 60 + i * 8);
+    spinning = false; spun = round; draw();
+  };
+  step();
+}

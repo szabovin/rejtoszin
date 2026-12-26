@@ -1,0 +1,149 @@
+import { connect, DEMO } from "./db.js";
+import { TOPICS } from "./words.js";
+import { $, esc, pick, render } from "./util.js";
+
+const MIN = 3, CHART_MS = 6000, VERDICT_MS = 5000;
+let db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
+
+export async function start() {
+  document.body.className = "tv";
+  db = await connect();
+  code = localStorage.rszRoom;
+  if (!code || await db.get(`rooms/${code}/host`) !== db.uid) await newRoom();
+  base = `rooms/${code}`;
+  secret = await db.get(`${base}/secret`);
+  pub = await db.get(`${base}/public`) || { phase: "lobby", round: 0 };
+  await db.set(`${base}/public`, pub);
+  db.on(`${base}/players`, v => { players = v || {}; ensureVip(); draw(); });
+  db.on(`${base}/votes`, v => { votes = v || {}; draw(); checkVotes(); });
+  db.on(`${base}/guess`, v => { guess = v; if (v && pub.phase === "guess") finish(v); });
+  db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) command(c.do); });
+  if (pub.phase === "chart") later(showVerdict, CHART_MS);
+  if (pub.phase === "verdict") later(() => setPub({ phase: "guess" }), VERDICT_MS);
+  draw();
+}
+
+async function newRoom() {
+  const abc = "ABCDEFGHJKLMNPRSTUVZ";
+  do code = Array.from({ length: 4 }, () => pick(abc)).join("");
+  while (await db.get(`rooms/${code}/host`));
+  await db.set(`rooms/${code}/host`, db.uid);
+  localStorage.rszRoom = code;
+}
+
+const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
+const ids = () => Object.keys(players).sort((a, b) => players[a].t - players[b].t);
+const name = id => esc(players[id]?.name ?? pub.names?.[id] ?? "?");
+
+// n = lépésszámláló, hogy egy régi gombnyomás ne hasson az új fázisra
+async function setPub(patch) {
+  pub = { ...pub, ...patch, n: (pub.n || 0) + 1 };
+  await db.set(`${base}/public`, pub);
+  draw();
+}
+function ensureVip() {
+  const first = ids()[0] || null;
+  if (pub && first && !players[pub.vip]) setPub({ vip: first });
+}
+function command(c) {
+  if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();
+  if (c === "vote" && pub.phase === "clue") setPub({ phase: "vote" });
+  if (c === "close" && pub.phase === "vote" && Object.keys(votes).length) tally();
+  if (c === "skip" && pub.phase === "guess") finish("");
+}
+
+async function newRound() {
+  const list = ids();
+  if (list.length < MIN) return;
+  const used = pub.used || [];
+  let free = TOPICS.map((_, i) => i).filter(i => !used.includes(i));
+  if (!free.length) free = TOPICS.map((_, i) => i);
+  const ti = pick(free), topic = TOPICS[ti], round = (pub.round || 0) + 1;
+  secret = { cham: pick(list), word: pick(topic.words) };
+  guess = null; votes = {};
+  await db.set(`${base}/votes`, null);
+  await db.set(`${base}/guess`, null);
+  await db.set(`${base}/secret`, secret);
+  await db.set(`${base}/private`, Object.fromEntries(list.map(id =>
+    [id, id === secret.cham ? { round, cham: true } : { round, word: secret.word }])));
+  const s = Math.floor(Math.random() * list.length);
+  await setPub({
+    phase: "clue", round, topic: topic.name, words: topic.words,
+    order: [...list.slice(s), ...list.slice(0, s)],
+    names: Object.fromEntries(list.map(id => [id, players[id].name])),
+    used: [...(free.length === TOPICS.length ? [] : used), ti],
+    tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
+  });
+}
+
+let tallying = false;
+function checkVotes() {
+  if (pub?.phase === "vote" && pub.order.every(id => votes[id])) tally();
+}
+async function tally() {
+  if (tallying) return;
+  tallying = true;
+  const count = Object.fromEntries(pub.order.map(id => [id, 0]));
+  Object.values(votes).forEach(v => { if (v in count) count[v]++; });
+  await setPub({ phase: "chart", tally: count });
+  tallying = false;
+  later(showVerdict, CHART_MS);
+}
+async function showVerdict() {
+  const max = Math.max(...Object.values(pub.tally));
+  const top = pub.order.filter(id => pub.tally[id] === max);
+  // holtversenynél a kaméleon megússza
+  await setPub({ phase: "verdict", chameleon: secret.cham, caught: top.length === 1 && top[0] === secret.cham });
+  later(() => setPub({ phase: "guess" }), VERDICT_MS);
+}
+async function finish(g) {
+  if (pub.phase !== "guess") return;
+  const right = g === secret.word;
+  const gain = Object.fromEntries(pub.order.map(id => {
+    const cham = id === secret.cham;
+    if (pub.caught) return [id, right ? (cham ? 1 : 0) : (cham ? 0 : 2)];
+    return [id, cham ? 2 + (right ? 1 : 0) : 0];
+  }));
+  const score = { ...pub.score };
+  for (const id in gain) score[id] = (score[id] || 0) + gain[id];
+  await setPub({ phase: "result", guess: g, word: secret.word, gain, score });
+}
+
+const grid = () => `<div class="grid">${pub.words.map(w =>
+  `<div class="cell ${w === pub.word ? "hit" : ""} ${w === pub.guess && w !== pub.word ? "miss" : ""}">${esc(w)}</div>`).join("")}</div>`;
+const btn = (c, label, off) => `<button data-c="${c}" ${off ? "disabled" : ""}>${label}</button>`;
+
+function draw() {
+  if (!pub) return;
+  const p = pub.phase, list = ids();
+  let h = "";
+  if (p === "lobby") {
+    const url = `${location.origin}${location.pathname}?szoba=${code}`;
+    h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
+      ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
+      <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)}</div></div>`;
+    render(h);
+    new QRCode($("#qr"), { text: url, width: 320, height: 320 });
+  } else {
+    h = `<header><h1>${esc(pub.topic)}</h1><span>${pub.round}. kör · szoba: ${code}</span></header>`;
+    if (p === "clue") h += grid() + `<p class="big">Mindenki mond egy szót, ebben a sorrendben:</p>
+      <ul class="chips">${pub.order.map((id, i) => `<li>${i + 1}. ${name(id)}</li>`).join("")}</ul>${btn("vote", "Szavazás indítása")}`;
+    if (p === "vote") h += grid() + `<p class="big">Ki a kaméleon? Szavazzatok a telefonon!</p>
+      <ul class="chips">${pub.order.map(id => `<li class="${votes[id] ? "done" : ""}">${votes[id] ? "✓ " : "… "}${name(id)}</li>`).join("")}</ul>${btn("close", "Lezárás a beérkezett szavazatokkal")}`;
+    if (p === "chart") {
+      const max = Math.max(1, ...Object.values(pub.tally));
+      h += `<div class="chart">${pub.order.map(id => `<div class="col"><b>${pub.tally[id]}</b>
+        <div class="bar" style="--h:${pub.tally[id] / max}"></div><span>${name(id)}</span></div>`).join("")}</div>`;
+    }
+    if (p === "verdict") h += `<div class="verdict"><p class="big">A kaméleon…</p><h2 class="pop">${name(pub.chameleon)}</h2>
+      <p class="big late">${pub.caught ? "Lebukott! 🎯" : "Megúszta! 🦎"}</p></div>`;
+    if (p === "guess") h += grid() + `<p class="big">${name(pub.chameleon)}, tippeld meg a titkos szót a telefonodon!
+      ${pub.caught ? "Ha eltalálod, mentheted a bőröd." : "Bónuszpont jár érte."}</p>${btn("skip", "Tipp kihagyása")}`;
+    if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
+      <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
+        `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)}`;
+    render(h);
+  }
+  document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
+}
