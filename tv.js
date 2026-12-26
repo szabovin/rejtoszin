@@ -1,5 +1,5 @@
 import { connect, DEMO } from "./db.js";
-import { TOPICS } from "./words.js";
+import { TOPICS, KIDS_TOPICS } from "./words.js";
 import { $, esc, pick, render } from "./util.js";
 
 const MIN = 3, CHART_MS = 6000, VERDICT_MS = 5000;
@@ -48,39 +48,41 @@ function ensureVip() {
 function command(c) {
   if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();
   if (c === "vote" && pub.phase === "clue" && !dealing) setPub({ phase: "vote" });
+  if (c === "mode" && (pub.phase === "lobby" || pub.phase === "result")) setPub({ kids: !pub.kids, used: [] });
   if (c === "topic" && pub.phase === "clue") newRound(true);
   if (c === "close" && pub.phase === "vote" && Object.keys(votes).length) tally();
   if (c === "skip" && pub.phase === "guess") finish("");
 }
 
 let dealing = false;
-// sameRound: témakör-csere, új szó és új kaméleon, a kör száma marad
+// sameRound: témakör-csere, új szó; a kaméleon, a sorrend és a kör száma marad
 async function newRound(sameRound) {
   if (dealing) return;
   dealing = true;
   try { await deal(sameRound); } finally { dealing = false; }
 }
 async function deal(sameRound) {
-  const list = ids();
+  const list = sameRound ? pub.order : ids();
   if (list.length < MIN) return;
+  const topics = pub.kids ? KIDS_TOPICS : TOPICS;
   const used = pub.used || [];
-  let free = TOPICS.map((_, i) => i).filter(i => !used.includes(i));
-  if (!free.length) free = TOPICS.map((_, i) => i).filter(i => i !== used.at(-1));
-  const ti = pick(free), topic = TOPICS[ti], round = (pub.round || 0) + (sameRound ? 0 : 1);
+  let free = topics.map((_, i) => i).filter(i => !used.includes(i));
+  if (!free.length) free = topics.map((_, i) => i).filter(i => i !== used.at(-1));
+  const ti = pick(free), topic = topics[ti], round = (pub.round || 0) + (sameRound ? 0 : 1);
   const n = (pub.deal || 0) + 1;
-  secret = { cham: pick(list), word: pick(topic.words) };
+  secret = { cham: sameRound ? secret.cham : pick(list), word: pick(topic.words) };
   guess = null; votes = {};
   await db.set(`${base}/votes`, null);
   await db.set(`${base}/guess`, null);
   await db.set(`${base}/secret`, secret);
   await db.set(`${base}/private`, Object.fromEntries(list.map(id =>
     [id, id === secret.cham ? { deal: n, cham: true } : { deal: n, word: secret.word }])));
-  const s = Math.floor(Math.random() * list.length);
+  const s = sameRound ? 0 : Math.floor(Math.random() * list.length);
   await setPub({
     phase: "clue", round, deal: n, topic: topic.name, words: topic.words,
     order: [...list.slice(s), ...list.slice(0, s)],
-    names: Object.fromEntries(list.map(id => [id, players[id].name])),
-    used: [...(used.length >= TOPICS.length ? [] : used), ti],
+    names: Object.fromEntries(list.map(id => [id, players[id]?.name ?? pub.names[id]])),
+    used: [...(used.length >= topics.length ? [] : used), ti],
     tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
   });
 }
@@ -121,6 +123,7 @@ async function finish(g) {
 const grid = () => `<div class="grid">${pub.words.map(w =>
   `<div class="cell ${w === pub.word ? "hit" : ""} ${w === pub.guess && w !== pub.word ? "miss" : ""}">${esc(w)}</div>`).join("")}</div>`;
 const btn = (c, label, off) => `<button data-c="${c}" ${off ? "disabled" : ""}>${label}</button>`;
+const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
 
 function draw() {
   if (!pub) return;
@@ -131,7 +134,7 @@ function draw() {
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
-      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)}</div></div>`;
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div>`;
     render(h);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
   } else {
@@ -151,7 +154,7 @@ function draw() {
       ${pub.caught ? "Ha eltalálod, mentheted a bőröd." : "Bónuszpont jár érte."}</p>${btn("skip", "Tipp kihagyása")}`;
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
-        `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)}`;
+        `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}`;
     render(h);
   }
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));

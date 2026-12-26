@@ -33,10 +33,11 @@ function draw() {
   if (!players[db.uid]) return join();
   const p = pub.phase, vip = pub.vip === db.uid, inRound = pub.order?.includes(db.uid);
   const vipBtn = (c, l) => vip ? `<button class="ghost" data-c="${c}">${l}</button>` : "";
+  const modeBtn = vipBtn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
   const me = `<p class="me">${esc(players[db.uid].name)}</p>`;
   let h = me;
 
-  if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}`;
+  if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}${modeBtn}`;
   else if (!inRound) h += `<h2>Folyik a kör, a következőbe beszállsz.</h2>${vipBtn("start", "Következő kör")}`;
   else if (p === "clue") {
     if (mine?.deal !== pub.deal) return;
@@ -52,7 +53,7 @@ function draw() {
       `<button class="opt ${choice === w ? "sel" : ""}" data-pick="${esc(w)}">${esc(w)}</button>`).join("")}</div>
       <button id="guess" ${pub.words.includes(choice) ? "" : "disabled"}>Ez a tippem</button>`;
     else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
-  } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}`;
+  } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}${modeBtn}`;
 
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
