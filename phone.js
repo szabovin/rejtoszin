@@ -52,10 +52,12 @@ function draw() {
   else if (p === "clue") {
     if (mine?.deal !== pub.deal) return;
     if (spun !== pub.deal) return spin();
+    const talk = pub.speakers || pub.order;
+    if (talk.length < pub.order.length) h += `<h2>${talk.includes(db.uid) ? "🗣️ Te is mondasz egy szót" : "👀 Most csak figyelsz és szavazol"}</h2>`;
     h += card() + vipBtn("vote", "Szavazás indítása") + vipBtn("topic", "Másik témakör");
   } else if (p === "vote") {
     if (myVote) h += `<h2>Leadtad: ${name(myVote)}</h2><p>Várjuk a többieket…</p>`;
-    else h += `<h2>Ki a kaméleon?</h2><div class="list">${pub.order.filter(id => id !== db.uid).map(id =>
+    else h += `<h2>Ki a kaméleon?</h2><div class="list">${(pub.speakers || pub.order).filter(id => id !== db.uid).map(id =>
       `<button class="opt" data-vote="${id}">${name(id)}</button>`).join("")}</div>`;
   } else if (p === "chart" || p === "verdict") h += `<h2>Nézd a TV-t! 👀</h2>`;
   else if (p === "guess") {
