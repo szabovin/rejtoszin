@@ -39,14 +39,13 @@ function draw() {
   if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}`;
   else if (!inRound) h += `<h2>Folyik a kör, a következőbe beszállsz.</h2>${vipBtn("start", "Következő kör")}`;
   else if (p === "clue") {
-    if (mine?.round !== pub.round) return;
-    if (spun !== pub.round) return spin();
-    h += card() + vipBtn("vote", "Szavazás indítása");
+    if (mine?.deal !== pub.deal) return;
+    if (spun !== pub.deal) return spin();
+    h += card() + vipBtn("vote", "Szavazás indítása") + vipBtn("topic", "Másik témakör");
   } else if (p === "vote") {
     if (myVote) h += `<h2>Leadtad: ${name(myVote)}</h2><p>Várjuk a többieket…</p>`;
     else h += `<h2>Ki a kaméleon?</h2><div class="list">${pub.order.filter(id => id !== db.uid).map(id =>
-      `<button class="opt ${choice === id ? "sel" : ""}" data-pick="${id}">${name(id)}</button>`).join("")}</div>
-      <button id="submit" ${pub.order.includes(choice) ? "" : "disabled"}>Szavazok</button>`;
+      `<button class="opt" data-vote="${id}">${name(id)}</button>`).join("")}</div>`;
   } else if (p === "chart" || p === "verdict") h += `<h2>Nézd a TV-t! 👀</h2>`;
   else if (p === "guess") {
     if (mine?.cham) h += `<h2>Mi volt a szó?</h2><div class="words">${pub.words.map(w =>
@@ -61,7 +60,10 @@ function draw() {
   render(h);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
   document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { choice = b.dataset.pick; draw(); });
-  if ($("#submit")) $("#submit").onclick = () => { const v = choice; choice = null; db.set(`${base}/votes/${db.uid}`, v); };
+  document.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("[data-vote]").forEach(x => x.disabled = true);
+    db.set(`${base}/votes/${db.uid}`, b.dataset.vote);
+  });
   if ($("#guess")) $("#guess").onclick = () => { $("#guess").disabled = true; db.set(`${base}/guess`, choice); };
   if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };
 }
@@ -72,13 +74,13 @@ const card = () => `<button id="card" class="card">${hidden ? "🙈" : mine.cham
 // A kaméleonnál is ugyanúgy pörög, hogy a szomszéd ne vegye észre.
 function spin() {
   spinning = true; hidden = false; choice = null; shown = "";
-  const round = pub.round, words = pub.words;
+  const deal = pub.deal, words = pub.words;
   render(`<p class="me">${esc(players[db.uid].name)}</p><div class="card spin" id="s"></div><p>Pörög…</p>`);
   let i = 0;
   const step = () => {
     $("#s").textContent = pick(words);
     if (++i < 20) return setTimeout(step, 60 + i * 8);
-    spinning = false; spun = round; draw();
+    spinning = false; spun = deal; draw();
   };
   step();
 }
