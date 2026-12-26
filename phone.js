@@ -1,5 +1,5 @@
 import { connect } from "./db.js";
-import { $, esc, pick, render } from "./util.js";
+import { $, esc, pick, render, confirmTap } from "./util.js";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 
@@ -64,11 +64,14 @@ function draw() {
     else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
   } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}${modeBtn}`;
 
+  if (vip && p !== "lobby") h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
+
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
   shown = key;
   render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+  document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => send("reset")));
   tapOnce("vote", v => db.set(`${base}/votes/${db.uid}`, v));
   tapOnce("guess", v => db.set(`${base}/guess`, v));
   if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };

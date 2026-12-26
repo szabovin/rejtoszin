@@ -1,6 +1,6 @@
 import { connect, DEMO } from "./db.js";
 import { TOPICS, KIDS_TOPICS } from "./words.js";
-import { $, esc, pick, render } from "./util.js";
+import { $, esc, pick, render, confirmTap } from "./util.js";
 
 const MIN = 3, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -49,9 +49,24 @@ function command(c) {
   if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();
   if (c === "vote" && pub.phase === "clue" && !dealing) setPub({ phase: "vote" });
   if (c === "mode" && (pub.phase === "lobby" || pub.phase === "result")) setPub({ kids: !pub.kids, used: [] });
+  if (c === "reset" && !dealing) reset();
   if (c === "topic" && pub.phase === "clue") newRound(true);
   if (c === "close" && pub.phase === "vote" && Object.keys(votes).length) tally();
   if (c === "skip" && pub.phase === "guess") finish("");
+}
+
+// Vissza a lobbyba, nullázott pontokkal; a játékosok bent maradnak.
+async function reset() {
+  clearTimeout(timer);
+  votes = {}; guess = null; secret = null;
+  await db.set(`${base}/votes`, null);
+  await db.set(`${base}/guess`, null);
+  await db.set(`${base}/private`, null);
+  await db.set(`${base}/secret`, null);
+  await setPub({
+    phase: "lobby", round: 0, used: [], score: null, order: null, names: null,
+    tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
+  });
 }
 
 let dealing = false;
@@ -123,6 +138,7 @@ async function finish(g) {
 const grid = () => `<div class="grid">${pub.words.map(w =>
   `<div class="cell ${w === pub.word ? "hit" : ""} ${w === pub.guess && w !== pub.word ? "miss" : ""}">${esc(w)}</div>`).join("")}</div>`;
 const btn = (c, label, off) => `<button data-c="${c}" ${off ? "disabled" : ""}>${label}</button>`;
+const resetBtn = () => `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
 
 function draw() {
@@ -134,7 +150,7 @@ function draw() {
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
-      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div>`;
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div><button class="ghost reset" data-newroom>Új szoba</button>`;
     if (h === shown) return;
     render(shown = h, scene);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
@@ -158,8 +174,13 @@ function draw() {
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
         `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}`;
+    h += resetBtn();
     if (h === shown) return;
     render(shown = h, scene);
   }
+  document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
+  document.querySelectorAll("[data-newroom]").forEach(b => confirmTap(b, () => {
+    localStorage.removeItem("rszRoom"); location.reload();
+  }));
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }

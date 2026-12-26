@@ -73,3 +73,6 @@ h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)
 .chips li.done,.cell.hit{background:var(--acc)}
 .cell.miss{background:var(--alt)}
 @media (orientation:portrait){body::before{background-position:center,22% center}}
+
+.tv button.reset{position:fixed;right:2vw;bottom:2vh;font-size:1.8vh;opacity:.75}
+.phone button.reset{align-self:center;margin-top:12px;font-size:.85rem;opacity:.75}
