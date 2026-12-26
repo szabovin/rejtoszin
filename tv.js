@@ -147,15 +147,27 @@ async function finish(g) {
 const grid = () => `<div class="grid">${pub.words.map(w =>
   `<div class="cell ${w === pub.word ? "hit" : ""} ${w === pub.guess && w !== pub.word ? "miss" : ""}">${esc(w)}</div>`).join("")}</div>`;
 const btn = (c, label, off) => `<button data-c="${c}" ${off ? "disabled" : ""}>${label}</button>`;
+const joinUrl = () => `${location.origin}${location.pathname}?szoba=${code}`;
+
+// QR a későn érkezőknek; az #app-on kívül van, hogy a frissítések ne zárják be.
+function showQr() {
+  const o = document.createElement("div");
+  o.id = "qrpop";
+  o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p>`;
+  o.onclick = () => o.remove();
+  document.body.append(o);
+  new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
+}
 const resetBtn = () => `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
 
 function draw() {
   if (!pub) return;
   const p = pub.phase, list = ids(), scene = `${p}-${pub.round}-${pub.deal}`;
+  if (scene !== $("#app").dataset.scene) $("#qrpop")?.remove();
   let h = "";
   if (p === "lobby") {
-    const url = `${location.origin}${location.pathname}?szoba=${code}`;
+    const url = joinUrl();
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
@@ -183,10 +195,11 @@ function draw() {
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
         `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}`;
-    h += resetBtn();
+    h += `<button class="ghost qrbtn" data-qr>📱 QR-kód</button>` + resetBtn();
     if (h === shown) return;
     render(shown = h, scene);
   }
+  if ($("[data-qr]")) $("[data-qr]").onclick = showQr;
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }

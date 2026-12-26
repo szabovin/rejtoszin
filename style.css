@@ -76,3 +76,11 @@ h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)
 
 .tv button.reset{position:fixed;right:2vw;bottom:2vh;font-size:1.8vh;opacity:.75}
 .phone button.reset{align-self:center;margin-top:12px;font-size:.85rem;opacity:.75}
+
+.tv button.qrbtn{position:fixed;left:2vw;bottom:2vh;font-size:1.8vh;opacity:.75}
+#qrpop{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;background:rgba(10,24,22,.95);font-size:2.6vh;cursor:pointer}
+#qrbig{background:#fff;padding:16px;border-radius:16px}
+.tv::before,body.tv::before{background-image:linear-gradient(rgba(10,24,22,.18),rgba(10,24,22,.38)),url(bg.jpg)}
+.tv header{background:rgba(10,24,22,.65);padding:.4em 1.4em;border-radius:99px}
+.tv #app>.big,.tv .lobby>div,.tv .wait,.tv .verdict{background:rgba(10,24,22,.62);padding:.6em 1.2em;border-radius:20px}
+.tv #app>h1{background:rgba(10,24,22,.62);padding:0 .5em;border-radius:20px}
