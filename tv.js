@@ -32,7 +32,7 @@ async function newRoom() {
 }
 
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
-const ids = () => Object.keys(players).sort((a, b) => players[a].t - players[b].t);
+const ids = () => Object.keys(players).filter(id => (players[id].g || 0) === (pub?.game || 0)).sort((a, b) => players[a].t - players[b].t);
 const name = id => esc(players[id]?.name ?? pub.names?.[id] ?? "?");
 
 // n = lépésszámláló, hogy egy régi gombnyomás ne hasson az új fázisra
@@ -43,7 +43,7 @@ async function setPub(patch) {
 }
 function ensureVip() {
   const first = ids()[0] || null;
-  if (pub && first && !players[pub.vip]) setPub({ vip: first });
+  if (pub && first && !ids().includes(pub.vip)) setPub({ vip: first });
 }
 function command(c) {
   if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();
@@ -55,7 +55,7 @@ function command(c) {
   if (c === "skip" && pub.phase === "guess") finish("");
 }
 
-// Vissza a lobbyba, nullázott pontokkal; a játékosok bent maradnak.
+// Vissza a lobbyba, nullázott pontokkal; mindenkinek újra be kell szállnia.
 async function reset() {
   clearTimeout(timer);
   votes = {}; guess = null; secret = null;
@@ -64,7 +64,7 @@ async function reset() {
   await db.set(`${base}/private`, null);
   await db.set(`${base}/secret`, null);
   await setPub({
-    phase: "lobby", round: 0, used: [], score: null, order: null, names: null,
+    phase: "lobby", game: (pub.game || 0) + 1, vip: null, round: 0, used: [], score: null, order: null, names: null,
     tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
   });
 }
@@ -150,7 +150,7 @@ function draw() {
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
-      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div><button class="ghost reset" data-newroom>Új szoba</button>`;
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div>${resetBtn()}`;
     if (h === shown) return;
     render(shown = h, scene);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
@@ -179,8 +179,5 @@ function draw() {
     render(shown = h, scene);
   }
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
-  document.querySelectorAll("[data-newroom]").forEach(b => confirmTap(b, () => {
-    localStorage.removeItem("rszRoom"); location.reload();
-  }));
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }

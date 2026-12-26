@@ -34,13 +34,13 @@ function join() {
     const n = $("#name").value.trim();
     if (!n) return;
     localStorage.rszName = n;
-    db.set(`${base}/players/${db.uid}`, { name: n, t: Date.now() });
+    db.set(`${base}/players/${db.uid}`, { name: n, t: Date.now(), g: pub.game || 0 });
   };
 }
 
 function draw() {
   if (!pub || spinning) return;
-  if (!players[db.uid]) return join();
+  if (!players[db.uid] || (players[db.uid].g || 0) !== (pub.game || 0)) return join();
   const p = pub.phase, vip = pub.vip === db.uid, inRound = pub.order?.includes(db.uid);
   const vipBtn = (c, l) => vip ? `<button class="ghost" data-c="${c}">${l}</button>` : "";
   const modeBtn = vipBtn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
@@ -64,7 +64,7 @@ function draw() {
     else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
   } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}${modeBtn}`;
 
-  if (vip && p !== "lobby") h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
+  if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
