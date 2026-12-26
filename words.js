@@ -12,7 +12,24 @@ export const TOPICS = [
   t("Ünnepek és események","Karácsony,Húsvét,Farsang,Szülinap,Ballagás,Szilveszter,Mikulás,Halloween,Névnap,Anyák napja,Majális,Lagzi,Évnyitó,Szüret,Pünkösd,Gyereknap"),
   t("Természet","Vulkán,Vízesés,Barlang,Szivárvány,Sivatag,Gleccser,Mocsár,Erdő,Villám,Sziget,Hóvihar,Forrás,Kanyon,Korallzátony,Rét,Köd"),
   t("Hangszerek","Zongora,Hegedű,Dob,Furulya,Gitár,Harmonika,Trombita,Hárfa,Cimbalom,Szaxofon,Triangulum,Duda,Cselló,Orgona,Xilofon,Ukulele"),
-  t("Meselények","Sárkány,Tündér,Boszorkány,Törpe,Óriás,Egyszarvú,Sellő,Varázsló,Manó,Szellem,Főnix,Troll,Griff,Vámpír,Kísértetlovag,Táltos paripa")
+  t("Meselények","Sárkány,Tündér,Boszorkány,Törpe,Óriás,Egyszarvú,Sellő,Varázsló,Manó,Szellem,Főnix,Troll,Griff,Vámpír,Kísértetlovag,Táltos paripa"),
+  t("Italok","Kávé,Tea,Sör,Bor,Pálinka,Limonádé,Kakaó,Szörp,Pezsgő,Koktél,Ásványvíz,Forralt bor,Tej,Kóla,Turmix,Fröccs"),
+  t("Országok","Magyarország,Olaszország,Franciaország,Japán,Brazília,Egyiptom,Kanada,Ausztrália,Görögország,Spanyolország,India,Kína,Norvégia,Mexikó,Svájc,Izland"),
+  t("Magyar városok","Budapest,Győr,Debrecen,Szeged,Pécs,Sopron,Eger,Miskolc,Kecskemét,Veszprém,Siófok,Tihany,Szentendre,Hollókő,Esztergom,Hévíz"),
+  t("Konyha","Fakanál,Serpenyő,Habverő,Sodrófa,Szűrő,Reszelő,Turmixgép,Merőkanál,Vágódeszka,Kukta,Mikró,Sütő,Dugóhúzó,Mérleg,Tölcsér,Kávéfőző"),
+  t("Filmműfajok","Vígjáték,Horror,Romantikus,Krimi,Sci-fi,Western,Rajzfilm,Dokumentumfilm,Akciófilm,Musical,Thriller,Fantasy,Dráma,Némafilm,Katasztrófafilm,Kalandfilm"),
+  t("Hobbik","Horgászat,Kertészkedés,Kötés,Túrázás,Fotózás,Főzés,Olvasás,Bélyeggyűjtés,Festés,Barkácsolás,Tánc,Kempingezés,Keresztrejtvény,Makettezés,Madárles,Éneklés"),
+  t("Ruhadarabok","Nyakkendő,Öltöny,Farmer,Fürdőnadrág,Bakancs,Kalap,Mellény,Szoknya,Esőkabát,Papucs,Harisnya,Köntös,Kötény,Csokornyakkendő,Sál,Magassarkú"),
+  t("Testrészek","Könyök,Térd,Boka,Homlok,Váll,Köldök,Szemöldök,Hüvelykujj,Fül,Orr,Sarok,Csukló,Nyak,Has,Nyelv,Talp"),
+  t("Technika","Okostelefon,Laptop,Drón,Fülhallgató,Nyomtató,Router,Okosóra,Projektor,Robotporszívó,Elektromos roller,Fényképező,Játékkonzol,Hangszóró,Pendrive,Napelem,Tablet"),
+  t("Szerszámok","Kalapács,Csavarhúzó,Fűrész,Fúrógép,Harapófogó,Vízmérték,Mérőszalag,Balta,Ásó,Gereblye,Fűnyíró,Talicska,Ecset,Csiszoló,Franciakulcs,Metszőolló"),
+  t("Nyaralás","Útlevél,Napszemüveg,Naptej,Homokvár,Szálloda,Sátor,Térkép,Képeslap,Gumimatrac,Repülőjegy,Idegenvezető,Szuvenír,Nyugágy,Hátizsák,Búvárszemüveg,Fagyizó"),
+  t("Ünnepi ételek","Bejgli,Sonka,Fánk,Halászlé,Lencsefőzelék,Malacsült,Kocsonya,Mézeskalács,Szaloncukor,Kalács,Libacomb,Tojás,Virsli,Zserbó,Gesztenyepüré,Korhelyleves"),
+  t("Munkahely","Főnök,Értekezlet,Kávészünet,Nyomtató,Határidő,Fizetés,Szabadság,Home office,Íróasztal,Prezentáció,Belépőkártya,Tűzőgép,Gyakornok,Csapatépítő,E-mail,Túlóra"),
+  t("Fesztivál és buli","DJ,Karaoke,Tánctér,Bárpult,Karszalag,Színpad,Sátor,Tűzijáték,Lufi,Diszkógömb,Hangfal,Mobilvécé,Jegypénztár,Lángosos,Biztonsági őr,Ráadás"),
+  t("Mesék és regények","Piroska,Hamupipőke,Hófehérke,János vitéz,Toldi Miklós,Lúdas Matyi,Pinokkió,Mazsola,Vuk,Micimackó,Harry Potter,Sherlock Holmes,Robin Hood,Drakula,Nemecsek,Süsü"),
+  t("Időjárás és évszakok","Kánikula,Zivatar,Hóesés,Köd,Jégeső,Szivárvány,Fagy,Szélvihar,Harmat,Napsütés,Ónos eső,Villámlás,Tavasz,Ősz,Árvíz,Hőség"),
+  t("Tantárgyak","Matematika,Magyar,Történelem,Földrajz,Biológia,Fizika,Kémia,Angol,Német,Informatika,Testnevelés,Ének,Rajz,Technika,Irodalom,Osztályfőnöki")
 ];
 
 // Gyerek mód: 6 éves kortól ismert szavak.
@@ -26,5 +43,17 @@ export const KIDS_TOPICS = [
   t("Járművek","Autó,Busz,Vonat,Repülő,Hajó,Villamos,Traktor,Helikopter,Motor,Bicikli,Mentőautó,Tűzoltóautó,Rendőrautó,Rakéta,Kamion,Metró"),
   t("Mesealakok","Sárkány,Tündér,Boszorkány,Törpe,Óriás,Egyszarvú,Sellő,Varázsló,Királylány,Királyfi,Kalóz,Szellem,Manó,Robot,Farkas,Király"),
   t("Helyek","Játszótér,Iskola,Óvoda,Állatkert,Strand,Bolt,Mozi,Cukrászda,Erdő,Kórház,Uszoda,Cirkusz,Vidámpark,Könyvtár,Reptér,Tanya"),
-  t("Ruhák","Sapka,Sál,Kesztyű,Zokni,Cipő,Csizma,Papucs,Póló,Pulóver,Nadrág,Szoknya,Kabát,Pizsama,Fürdőruha,Szemüveg,Öv")
+  t("Ruhák","Sapka,Sál,Kesztyű,Zokni,Cipő,Csizma,Papucs,Póló,Pulóver,Nadrág,Szoknya,Kabát,Pizsama,Fürdőruha,Szemüveg,Öv"),
+  t("Vadállatok","Oroszlán,Tigris,Farkas,Róka,Medve,Zsiráf,Zebra,Elefánt,Víziló,Orrszarvú,Krokodil,Majom,Szarvas,Vaddisznó,Panda,Gorilla"),
+  t("Vízi állatok","Delfin,Cápa,Bálna,Polip,Rák,Teknős,Béka,Fóka,Pingvin,Csikóhal,Medúza,Tengeri csillag,Aranyhal,Krokodil,Kagyló,Hattyú"),
+  t("Bogarak és apróságok","Méh,Hangya,Pillangó,Katicabogár,Pók,Csiga,Szúnyog,Légy,Szöcske,Tücsök,Hernyó,Darázs,Szitakötő,Giliszta,Szarvasbogár,Poszméh"),
+  t("Édességek","Csoki,Fagyi,Nyalóka,Gumicukor,Vattacukor,Torta,Keksz,Palacsinta,Fánk,Süti,Puding,Cukorka,Rágó,Gofri,Méz,Lekvár"),
+  t("Sportok és mozgás","Foci,Úszás,Futás,Biciklizés,Tánc,Torna,Korcsolyázás,Síelés,Ugrálás,Mászás,Lovaglás,Kosárlabda,Tollaslabda,Karate,Szánkózás,Rollerezés"),
+  t("Mesterségek","Orvos,Tűzoltó,Rendőr,Tanító néni,Szakács,Pék,Postás,Fodrász,Pilóta,Űrhajós,Bohóc,Kertész,Festő,Állatorvos,Buszsofőr,Búvár"),
+  t("Születésnap","Torta,Gyertya,Lufi,Ajándék,Meghívó,Konfetti,Papírcsákó,Zsúr,Bűvész,Ének,Szörp,Játék,Arcfestés,Zene,Masni,Kívánság"),
+  t("Testünk","Kéz,Láb,Fej,Szem,Orr,Száj,Fül,Haj,Has,Térd,Könyök,Ujj,Fog,Nyelv,Váll,Köldök"),
+  t("Hangszerek","Zongora,Dob,Gitár,Furulya,Hegedű,Trombita,Csörgő,Xilofon,Harmonika,Síp,Triangulum,Csengő,Hárfa,Duda,Szaxofon,Ukulele"),
+  t("Természet","Fa,Virág,Fű,Nap,Hold,Csillag,Felhő,Eső,Hó,Tenger,Hegy,Folyó,Erdő,Szivárvány,Kő,Homok"),
+  t("Tantárgyak","Matek,Olvasás,Írás,Környezet,Angol,Tesi,Ének,Rajz,Technika,Informatika,Nyelvtan,Irodalom,Néptánc,Úszás,Hittan,Napközi"),
+  t("Magyar városok","Budapest,Győr,Debrecen,Szeged,Pécs,Sopron,Eger,Miskolc,Siófok,Tihany,Veszprém,Szentendre,Kecskemét,Esztergom,Székesfehérvár,Szombathely")
 ];
