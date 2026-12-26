@@ -1,6 +1,6 @@
 import { connect, DEMO } from "./db.js";
 import { TOPICS, KIDS_TOPICS } from "./words.js";
-import { $, esc, pick, render, confirmTap } from "./util.js";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -173,7 +173,7 @@ function draw() {
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
-      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div>${resetBtn()}`;
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()} ${helpBtn}</div></div>${resetBtn()}`;
     if (h === shown) return;
     render(shown = h, scene);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
@@ -202,6 +202,7 @@ function draw() {
     render(shown = h, scene);
   }
   if ($("[data-qr]")) $("[data-qr]").onclick = showQr;
+  if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }

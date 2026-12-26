@@ -1,5 +1,5 @@
 import { connect } from "./db.js";
-import { $, esc, pick, render, confirmTap } from "./util.js";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 
@@ -29,7 +29,8 @@ function tapOnce(kind, save) {
 
 function join() {
   if ($("#name")) return;
-  render(`<h1>Rejtőszín</h1><input id="name" maxlength="14" placeholder="Neved" value="${esc(localStorage.rszName || "")}"><button id="go">Beszállok</button>`);
+  render(`<h1>Rejtőszín</h1><input id="name" maxlength="14" placeholder="Neved" value="${esc(localStorage.rszName || "")}"><button id="go">Beszállok</button>${helpBtn}`);
+  $("[data-help]").onclick = showHelp;
   $("#go").onclick = () => {
     const n = $("#name").value.trim();
     if (!n) return;
@@ -47,7 +48,7 @@ function draw() {
   const me = `<p class="me">${esc(players[db.uid].name)}</p>`;
   let h = me;
 
-  if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}${modeBtn}`;
+  if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}${modeBtn}${helpBtn}`;
   else if (!inRound) h += `<h2>Folyik a kör, a következőbe beszállsz.</h2>${vipBtn("start", "Következő kör")}`;
   else if (p === "clue") {
     if (mine?.deal !== pub.deal) return;
@@ -69,7 +70,7 @@ function draw() {
   // Ki szavazott rám? Csak a leleplezés után.
   if ((p === "guess" || p === "result") && inRound && (pub.speakers || pub.order).includes(db.uid)) {
     const who = Object.keys(pub.voted || {}).filter(id => pub.voted[id] === db.uid);
-    h += who.length ? `<div class="accusers"><p>Rád szavazott:</p><h2>${who.map(name).join(", ")}</h2><p>Lehet őket leszidni 😤</p></div>`
+    h += who.length ? `<div class="accusers"><p>Rád szavazott:</p><h2>${who.map(name).join(", ")}</h2></div>`
       : `<div class="accusers"><p>Senki nem szavazott rád 😇</p></div>`;
   }
 
@@ -81,6 +82,7 @@ function draw() {
   render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => send("reset")));
+  if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   tapOnce("vote", v => db.set(`${base}/votes/${db.uid}`, v));
   tapOnce("guess", v => db.set(`${base}/guess`, v));
   if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };
