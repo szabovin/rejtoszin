@@ -2,8 +2,8 @@ import { connect, DEMO } from "./db.js";
 import { TOPICS, KIDS_TOPICS } from "./words.js";
 import { $, esc, pick, render } from "./util.js";
 
-const MIN = 3, CHART_MS = 6000, VERDICT_MS = 5000;
-let db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
+const MIN = 3, CHART_MS = 6000, VERDICT_MS = 8500;
+let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
 
 export async function start() {
   document.body.className = "tv";
@@ -127,7 +127,7 @@ const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Fe
 
 function draw() {
   if (!pub) return;
-  const p = pub.phase, list = ids();
+  const p = pub.phase, list = ids(), scene = `${p}-${pub.round}-${pub.deal}`;
   let h = "";
   if (p === "lobby") {
     const url = `${location.origin}${location.pathname}?szoba=${code}`;
@@ -135,7 +135,8 @@ function draw() {
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
       ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()}</div></div>`;
-    render(h);
+    if (h === shown) return;
+    render(shown = h, scene);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
   } else {
     h = `<header><h1>${esc(pub.topic)}</h1><span>${pub.round}. kör · szoba: ${code}</span></header>`;
@@ -148,14 +149,17 @@ function draw() {
       h += `<div class="chart">${pub.order.map(id => `<div class="col"><b>${pub.tally[id]}</b>
         <div class="bar" style="--h:${pub.tally[id] / max}"></div><span>${name(id)}</span></div>`).join("")}</div>`;
     }
-    if (p === "verdict") h += `<div class="verdict"><p class="big">A kaméleon…</p><h2 class="pop">${name(pub.chameleon)}</h2>
+    if (p === "verdict") h += `<div class="verdict"><p class="big">A kaméleon nem más, mint<span class="dots"><i>.</i><i>.</i><i>.</i></span></p><h2 class="pop">${name(pub.chameleon)}</h2>
       <p class="big late">${pub.caught ? "Lebukott! 🎯" : "Megúszta! 🦎"}</p></div>`;
-    if (p === "guess") h += grid() + `<p class="big">${name(pub.chameleon)}, tippeld meg a titkos szót a telefonodon!
-      ${pub.caught ? "Ha eltalálod, mentheted a bőröd." : "Bónuszpont jár érte."}</p>${btn("skip", "Tipp kihagyása")}`;
+    if (p === "guess") h += `<div class="split"><section class="wait"><div class="lizard">🦎</div>
+      <h2>${name(pub.chameleon)}</h2><p class="big">A kaméleon tippjét várjuk<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+      <p>${pub.caught ? "Ha eltalálja a szót, menti a bőrét." : "Bónuszpont jár érte."}</p>${btn("skip", "Tipp kihagyása")}</section>
+      <section>${grid()}</section></div>`;
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
         `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}`;
-    render(h);
+    if (h === shown) return;
+    render(shown = h, scene);
   }
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }

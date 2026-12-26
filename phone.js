@@ -1,7 +1,7 @@
 import { connect } from "./db.js";
 import { $, esc, pick, render } from "./util.js";
 
-let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, choice = null, shown = "";
+let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 
 export async function start(code) {
   document.body.className = "phone";
@@ -16,6 +16,16 @@ export async function start(code) {
 
 const send = c => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now() });
 const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
+
+// Egy koppintás = leadva; a többi gomb azonnal letiltódik.
+function tapOnce(kind, save) {
+  const all = document.querySelectorAll(`[data-${kind}]`);
+  all.forEach(b => b.onclick = () => {
+    all.forEach(x => x.disabled = true);
+    b.classList.add("sel");
+    save(b.dataset[kind]);
+  });
+}
 
 function join() {
   if ($("#name")) return;
@@ -50,22 +60,17 @@ function draw() {
   } else if (p === "chart" || p === "verdict") h += `<h2>Nézd a TV-t! 👀</h2>`;
   else if (p === "guess") {
     if (mine?.cham) h += `<h2>Mi volt a szó?</h2><div class="words">${pub.words.map(w =>
-      `<button class="opt ${choice === w ? "sel" : ""}" data-pick="${esc(w)}">${esc(w)}</button>`).join("")}</div>
-      <button id="guess" ${pub.words.includes(choice) ? "" : "disabled"}>Ez a tippem</button>`;
+      `<button class="opt" data-guess="${esc(w)}">${esc(w)}</button>`).join("")}</div>`;
     else h += `<h2>${name(pub.chameleon)} tippel…</h2>`;
   } else if (p === "result") h += `<h2>+${pub.gain[db.uid] || 0} pont</h2><p>Összesen: ${pub.score[db.uid] || 0}</p>${vipBtn("start", "Következő kör")}${modeBtn}`;
 
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
   shown = key;
-  render(h);
+  render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
-  document.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => { choice = b.dataset.pick; draw(); });
-  document.querySelectorAll("[data-vote]").forEach(b => b.onclick = () => {
-    document.querySelectorAll("[data-vote]").forEach(x => x.disabled = true);
-    db.set(`${base}/votes/${db.uid}`, b.dataset.vote);
-  });
-  if ($("#guess")) $("#guess").onclick = () => { $("#guess").disabled = true; db.set(`${base}/guess`, choice); };
+  tapOnce("vote", v => db.set(`${base}/votes/${db.uid}`, v));
+  tapOnce("guess", v => db.set(`${base}/guess`, v));
   if ($("#card")) $("#card").onclick = () => { hidden = !hidden; draw(); };
 }
 
@@ -74,7 +79,7 @@ const card = () => `<button id="card" class="card">${hidden ? "🙈" : mine.cham
 
 // A kaméleonnál is ugyanúgy pörög, hogy a szomszéd ne vegye észre.
 function spin() {
-  spinning = true; hidden = false; choice = null; shown = "";
+  spinning = true; hidden = false; shown = "";
   const deal = pub.deal, words = pub.words;
   render(`<p class="me">${esc(players[db.uid].name)}</p><div class="card spin" id="s"></div><p>Pörög…</p>`);
   let i = 0;

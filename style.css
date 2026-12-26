@@ -5,6 +5,8 @@ h1{color:var(--acc)} a{color:var(--acc)} ul,ol{list-style:none}
 button,input{font:inherit;border:0;border-radius:14px;padding:.8em 1.4em}
 button{background:var(--acc);color:#12211c;font-weight:700;cursor:pointer}
 button:disabled{opacity:.35}
+button.opt.sel:disabled{opacity:1}
+button{transition:transform .12s,background .2s,opacity .2s}button:active{transform:scale(.95)}
 button.ghost,button.opt{background:var(--panel);color:var(--ink)}
 button.opt.sel{background:var(--alt);color:#12211c}
 
@@ -26,7 +28,7 @@ button.opt.sel{background:var(--alt);color:#12211c}
 .bar{height:calc(var(--h) * 80%);background:var(--acc);border-radius:12px 12px 0 0;min-height:6px;transform-origin:bottom;animation:grow 1.6s ease-out both}
 .col b{animation:fade .4s 1.6s both}
 .verdict h2{font-size:14vh;color:var(--alt)}
-.pop{animation:pop .7s 1.2s both}.late{animation:fade .5s 2.6s both}
+.pop{animation:pop .9s 3.8s cubic-bezier(.2,1.6,.4,1) both}.late{animation:fade .6s 5.6s both}
 .score{display:flex;flex-wrap:wrap;gap:1vw;justify-content:center}
 .score li{background:var(--panel);border-radius:12px;padding:.4em 1em;display:flex;gap:1em}
 .score i{color:var(--acc);font-style:normal}
@@ -42,3 +44,24 @@ input{text-align:center;font-size:1.3rem}
 .list{display:grid;gap:10px}
 .words{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .words button{padding:.7em .3em;font-size:.95rem}
+
+/* átvezetések */
+.enter>*{animation:rise .6s ease-out both}
+.enter>:nth-child(2){animation-delay:.12s}.enter>:nth-child(3){animation-delay:.24s}.enter>:nth-child(n+4){animation-delay:.36s}
+.enter .cell{animation:flip .5s ease-out both}
+.enter .cell:nth-child(4n+2){animation-delay:.08s}.enter .cell:nth-child(4n+3){animation-delay:.16s}.enter .cell:nth-child(4n){animation-delay:.24s}
+.dots i{font-style:normal;animation:blink 1.2s infinite both}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+
+/* tippre várás: fele-fele képernyő */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:3vw;width:100%;align-items:center}
+.wait{display:flex;flex-direction:column;align-items:center;gap:2.4vh}
+.wait h2{font-size:9vh;color:var(--alt);overflow-wrap:anywhere}
+.lizard{font-size:16vh;animation:bob 1.8s ease-in-out infinite}
+.split .grid{width:100%}
+.split .cell{font-size:min(2.4vh,1.25vw);padding:3.4vh .2em;overflow-wrap:anywhere}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes flip{from{opacity:0;transform:rotateX(90deg)}}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes bob{50%{transform:translateY(-2vh) rotate(-6deg)}}
