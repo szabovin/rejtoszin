@@ -94,3 +94,7 @@ h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)
 
 .phone .small{font-size:.85rem;opacity:.75;align-self:center}
 .ask{background:var(--panel);border:2px solid var(--alt);border-radius:18px;padding:14px;display:grid;gap:10px}
+
+/* TV: a háttér közvetlenül a body-n, mert régi TV-böngésző a ::before réteget nem mindig rajzolja ki */
+body.tv::before{display:none}
+body.tv{min-height:100vh;background:linear-gradient(rgba(10,24,22,.18),rgba(10,24,22,.38)),url(bg.jpg) center center / cover no-repeat fixed #12211c}
