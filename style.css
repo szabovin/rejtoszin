@@ -110,3 +110,4 @@ button{border-radius:99px}.words button,button.card{border-radius:20px}
 button.ghost,button.opt{border:2px solid var(--vio)}
 .tv button{margin:.3em}
 .card{border:3px solid var(--vio)}
+.secret input{width:1.2em;height:1.2em;vertical-align:middle;margin-right:6px;accent-color:var(--acc)}

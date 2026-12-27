@@ -55,5 +55,20 @@ export const KIDS_TOPICS = [
   t("Hangszerek","Zongora,Dob,Gitár,Furulya,Hegedű,Trombita,Csörgő,Xilofon,Harmonika,Síp,Triangulum,Csengő,Hárfa,Duda,Szaxofon,Ukulele"),
   t("Természet","Fa,Virág,Fű,Nap,Hold,Csillag,Felhő,Eső,Hó,Tenger,Hegy,Folyó,Erdő,Szivárvány,Kő,Homok"),
   t("Tantárgyak","Matek,Olvasás,Írás,Környezet,Angol,Tesi,Ének,Rajz,Technika,Informatika,Nyelvtan,Irodalom,Néptánc,Úszás,Hittan,Napközi"),
-  t("Magyar városok","Budapest,Győr,Debrecen,Szeged,Pécs,Sopron,Eger,Miskolc,Siófok,Tihany,Veszprém,Szentendre,Kecskemét,Esztergom,Székesfehérvár,Szombathely")
+  t("Magyar városok","Budapest,Győr,Debrecen,Szeged,Pécs,Sopron,Eger,Miskolc,Siófok,Tihany,Veszprém,Szentendre,Kecskemét,Esztergom,Székesfehérvár,Szombathely"),
+  t("Háziállatok","Kutya,Cica,Hörcsög,Nyúl,Papagáj,Aranyhal,Teknős,Tengerimalac,Kanári,Ló,Kecske,Tyúk,Vadászgörény,Sikló,Botsáska,Csincsilla"),
+  t("Farm","Tehén,Disznó,Bárány,Kakas,Kacsa,Liba,Pulyka,Szamár,Traktor,Istálló,Szénabála,Gazda,Madárijesztő,Fejőszék,Kút,Szélkakas"),
+  t("Dinoszauruszok és őskor","T-rex,Triceratops,Mamut,Barlang,Kőbalta,Ősember,Fosszília,Dinótojás,Vulkán,Stegosaurus,Repülő őshüllő,Kardfogú tigris,Tábortűz,Meteor,Páfrány,Borostyán"),
+  t("Játszótér","Hinta,Csúszda,Mászóka,Homokozó,Libikóka,Körhinta,Trambulin,Pad,Ivókút,Kötélpálya,Mászófal,Rugós játék,Bicikli,Roller,Várépület,Fa"),
+  t("Konyha","Fakanál,Lábas,Serpenyő,Reszelő,Habverő,Sodrófa,Turmixgép,Mikró,Sütő,Merőkanál,Szűrő,Vágódeszka,Kötény,Tölcsér,Teáskanna,Mosogató"),
+  t("Fürdőszoba","Szappan,Törölköző,Sampon,Fogkrém,Fésű,Kád,Zuhany,Gumikacsa,Vécépapír,Hajszárító,Mosógép,Mérleg,Csap,Szivacs,Körömvágó,Szennyeskosár"),
+  t("Időjárás és évszakok","Eső,Hó,Napsütés,Szél,Vihar,Jégeső,Köd,Szivárvány,Hóember,Pocsolya,Villámlás,Zúzmara,Kánikula,Hulló levél,Jégcsap,Harmat"),
+  t("Világűr","Nap,Hold,Mars,Szaturnusz,Üstökös,Csillag,Rakéta,Űrhajós,Műhold,Földönkívüli,Fekete lyuk,Űrállomás,Távcső,Holdjáró,Tejút,Meteor"),
+  t("Mesevilág kellékei","Varázspálca,Üvegcipő,Korona,Kincsesláda,Varázstükör,Repülő szőnyeg,Seprű,Bűvös bab,Lámpás,Kard,Varázsital,Trón,Kastély,Térkép,Aranytojás,Hétmérföldes csizma"),
+  t("Kalózok","Kalózhajó,Kincs,Térkép,Papagáj,Szemkötő,Horog,Horgony,Iránytű,Ágyú,Lakatlan sziget,Matróz,Vitorla,Palackposta,Kormánykerék,Aranytallér,Pálmafa"),
+  t("Cirkusz","Bohóc,Zsonglőr,Akrobata,Porondmester,Bűvész,Egykerekű,Kötéltáncos,Trapéz,Sátor,Pattogatott kukorica,Műorr,Ágyúgolyó-ember,Gólyaláb,Karika,Dobpergés,Jegy"),
+  t("Nyaralás","Bőrönd,Napszemüveg,Homokvár,Úszógumi,Naptej,Sátor,Hálózsák,Útlevél,Repülő,Képeslap,Szálloda,Búvárszemüveg,Nyugágy,Kirándulás,Hűtőmágnes,Gumimatrac"),
+  t("Tél","Szánkó,Korcsolya,Hógolyó,Hóember,Síléc,Forró csoki,Kandalló,Fenyőfa,Jégpálya,Rénszarvas,Iglu,Hópehely,Kesztyű,Mézeskalács,Adventi koszorú,Hólapát"),
+  t("Város","Lámpaoszlop,Zebra,Villamos,Szökőkút,Szobor,Posta,Bolt,Cukrászda,Híd,Lift,Parkoló,Toronyház,Jelzőlámpa,Buszmegálló,Tűzoltóság,Park"),
+  t("Cselekvések","Alvás,Tüsszentés,Ugrálás,Rajzolás,Főzés,Úszás,Nevetés,Fogmosás,Takarítás,Biciklizés,Olvasás,Fütyülés,Ásítás,Tapsolás,Bújócska,Mászás")
 ];

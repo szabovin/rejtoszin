@@ -2,6 +2,7 @@ import { connect } from "./db.js";
 import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
+let secretMode = localStorage.rszSecret === "1";
 
 export async function start(code) {
   document.body.className = "phone";
@@ -76,6 +77,8 @@ function draw() {
       : `<div class="accusers"><p>Senki nem szavazott rád 😇</p></div>`;
   }
 
+  if (vip && inRound && (p === "clue" || p === "vote")) h += `<button class="ghost" data-redeal>⟲ Kör kihagyása</button>`;
+
   if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 
   if (vip) {
@@ -91,6 +94,12 @@ function draw() {
   shown = key;
   render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+  document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => send("redeal")));
+  if ($("#secret")) $("#secret").onchange = e => {
+    secretMode = hidden = e.target.checked;
+    localStorage.rszSecret = secretMode ? "1" : "0";
+    draw();
+  };
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => send("reset")));
   if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   document.querySelectorAll("[data-pass]").forEach(b => b.onclick = () => send("vip", { to: b.dataset.pass, ok: !!b.dataset.ok }));
@@ -101,11 +110,12 @@ function draw() {
 }
 
 const card = () => `<button id="card" class="card">${hidden ? "🙈" : mine.cham ? "🦎<br>Te vagy a KAMÉLEON" : esc(mine.word)}</button>
-  <p>${esc(pub.topic)} · koppints az elrejtéshez</p>`;
+  <p>${esc(pub.topic)} · koppints ${hidden ? "a felfedéshez" : "az elrejtéshez"}</p>
+  <label class="secret"><input type="checkbox" id="secret" ${secretMode ? "checked" : ""}> Titkos mód</label>`;
 
 // A kaméleonnál is ugyanúgy pörög, hogy a szomszéd ne vegye észre.
 function spin() {
-  spinning = true; hidden = false; shown = "";
+  spinning = true; hidden = secretMode; shown = "";
   const deal = pub.deal, words = pub.words;
   render(`<p class="me">${esc(players[db.uid].name)}</p><div class="card spin" id="s"></div><p>Pörög…</p>`);
   let i = 0;

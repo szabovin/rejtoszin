@@ -58,6 +58,7 @@ function command(c) {
   if (c === "mode" && (pub.phase === "lobby" || pub.phase === "result")) setPub({ kids: !pub.kids, used: [] });
   if (c === "reset" && !dealing) reset();
   if (c === "topic" && pub.phase === "clue") newRound(true);
+  if (c === "redeal" && (pub.phase === "clue" || pub.phase === "vote") && !dealing) newRound(false, true);
   if (c === "close" && pub.phase === "vote" && Object.keys(votes).length) tally();
   if (c === "skip" && pub.phase === "guess") finish("");
 }
@@ -78,21 +79,23 @@ async function reset() {
 
 let dealing = false;
 // sameRound: témakör-csere, új szó; a kaméleon, a sorrend és a kör száma marad
-async function newRound(sameRound) {
+// redeal: kör kihagyása; minden újrasorsolódik, a kör száma marad, pont nincs
+async function newRound(sameRound, redeal) {
   if (dealing) return;
   dealing = true;
-  try { await deal(sameRound); } finally { dealing = false; }
+  try { await deal(sameRound, redeal); } finally { dealing = false; }
 }
-async function deal(sameRound) {
+async function deal(sameRound, redeal) {
   const list = sameRound ? pub.order : ids();
   if (list.length < MIN) return;
   const topics = pub.kids ? KIDS_TOPICS : TOPICS;
   const used = pub.used || [];
   let free = topics.map((_, i) => i).filter(i => !used.includes(i));
   if (!free.length) free = topics.map((_, i) => i).filter(i => i !== used[used.length - 1]);
-  const ti = pick(free), topic = topics[ti], round = (pub.round || 0) + (sameRound ? 0 : 1);
+  const ti = pick(free), topic = topics[ti], round = (pub.round || 0) + (sameRound || redeal ? 0 : 1);
   const n = (pub.deal || 0) + 1;
-  const s = sameRound ? 0 : Math.floor(Math.random() * list.length);
+  // kihagyás után más kezd
+  const s = sameRound ? 0 : pick([...list.keys()].filter(i => !redeal || list[i] !== pub.order?.[0]));
   const order = [...list.slice(s), ...list.slice(0, s)];
   const spoke = { ...pub.spoke };
   let talk = sameRound && speakers();
@@ -166,6 +169,7 @@ function showQr() {
   document.body.append(o);
   new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
 }
+const redealBtn = '<button class="ghost" data-redeal>Kör kihagyása</button>';
 const resetBtn = () => `<button class="ghost reset" data-reset>Újrakezdés</button>`;
 const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "Gyerek" : "Felnőtt"} (váltás)`);
 
@@ -186,9 +190,9 @@ function draw() {
   } else {
     h = `<header><h1>${esc(pub.topic)}</h1><span>${pub.round}. kör · szoba: ${code}</span></header>`;
     if (p === "clue") h += grid() + `<p class="big">${speakers().length < pub.order.length ? "Most ők mondanak egy-egy szót, a többiek figyelnek és szavaznak:" : "Mindenki mond egy szót, ebben a sorrendben:"}</p>
-      <ul class="chips">${speakers().map((id, i) => `<li>${i + 1}. ${name(id)}</li>`).join("")}</ul><div>${btn("vote", "Szavazás indítása")} ${btn("topic", "Másik témakör")}</div>`;
+      <ul class="chips">${speakers().map((id, i) => `<li>${i + 1}. ${name(id)}</li>`).join("")}</ul><div>${btn("vote", "Szavazás indítása")} ${btn("topic", "Másik témakör")} ${redealBtn}</div>`;
     if (p === "vote") h += grid() + `<p class="big">Ki a kaméleon${speakers().length < pub.order.length ? " a beszélők közül" : ""}? Szavazzatok a telefonon!</p>
-      <ul class="chips">${pub.order.map(id => `<li class="${votes[id] ? "done" : ""}">${votes[id] ? "" : "… "}${name(id)}</li>`).join("")}</ul>${btn("close", "Lezárás a beérkezett szavazatokkal")}`;
+      <ul class="chips">${pub.order.map(id => `<li class="${votes[id] ? "done" : ""}">${votes[id] ? "" : "… "}${name(id)}</li>`).join("")}</ul><div>${btn("close", "Lezárás a beérkezett szavazatokkal")} ${redealBtn}</div>`;
     if (p === "chart") {
       const max = Math.max(1, ...Object.values(pub.tally));
       h += `<div class="chart">${speakers().map(id => `<div class="col"><b>${pub.tally[id]}</b>
@@ -210,5 +214,6 @@ function draw() {
   if ($("[data-qr]")) $("[data-qr]").onclick = showQr;
   if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
+  document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => command("redeal")));
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => command(b.dataset.c));
 }
