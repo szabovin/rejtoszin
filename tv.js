@@ -89,7 +89,7 @@ async function deal(sameRound) {
   const topics = pub.kids ? KIDS_TOPICS : TOPICS;
   const used = pub.used || [];
   let free = topics.map((_, i) => i).filter(i => !used.includes(i));
-  if (!free.length) free = topics.map((_, i) => i).filter(i => i !== used.at(-1));
+  if (!free.length) free = topics.map((_, i) => i).filter(i => i !== used[used.length - 1]);
   const ti = pick(free), topic = topics[ti], round = (pub.round || 0) + (sameRound ? 0 : 1);
   const n = (pub.deal || 0) + 1;
   const s = sameRound ? 0 : Math.floor(Math.random() * list.length);
@@ -160,7 +160,7 @@ function showQr() {
   const o = document.createElement("div");
   o.id = "qrpop";
   // Beágyazott stílus: régi, gyorsítótárazott style.css mellett is a képernyő elé kerüljön.
-  o.style.cssText = "position:fixed;inset:0;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1816;color:#f3f7ee";
+  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1816;color:#f3f7ee";
   o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p>`;
   o.onclick = () => o.remove();
   document.body.append(o);

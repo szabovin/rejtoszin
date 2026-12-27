@@ -25,7 +25,7 @@ async function firebase() {
 // Demo háttér: localStorage, fülek között szinkronizálva.
 function demo() {
   const KEY = "rsz-demo";
-  const uid = sessionStorage.rszUid ||= "u" + Math.random().toString(36).slice(2, 10);
+  const uid = sessionStorage.rszUid || (sessionStorage.rszUid = "u" + Math.random().toString(36).slice(2, 10));
   const load = () => JSON.parse(localStorage[KEY] || "{}");
   const read = p => p.split("/").reduce((o, k) => o?.[k], load()) ?? null;
   const subs = [];
@@ -40,7 +40,7 @@ function demo() {
     set: async (p, val) => {
       const root = load(), keys = p.split("/"), last = keys.pop();
       let o = root;
-      for (const k of keys) o = o[k] ||= {};
+      for (const k of keys) o = o[k] || (o[k] = {});
       if (val === null) delete o[last]; else o[last] = val;
       localStorage[KEY] = JSON.stringify(root);
       queueMicrotask(fire);
