@@ -160,14 +160,14 @@ function showQr() {
   const o = document.createElement("div");
   o.id = "qrpop";
   // Beágyazott stílus: régi, gyorsítótárazott style.css mellett is a képernyő elé kerüljön.
-  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a1816;color:#f3f7ee";
+  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#120a1f;color:#f6efff";
   o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p>`;
   o.onclick = () => o.remove();
   document.body.append(o);
   new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
 }
-const resetBtn = () => `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
-const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
+const resetBtn = () => `<button class="ghost reset" data-reset>Újrakezdés</button>`;
+const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "Gyerek" : "Felnőtt"} (váltás)`);
 
 function draw() {
   if (!pub) return;
@@ -186,24 +186,24 @@ function draw() {
   } else {
     h = `<header><h1>${esc(pub.topic)}</h1><span>${pub.round}. kör · szoba: ${code}</span></header>`;
     if (p === "clue") h += grid() + `<p class="big">${speakers().length < pub.order.length ? "Most ők mondanak egy-egy szót, a többiek figyelnek és szavaznak:" : "Mindenki mond egy szót, ebben a sorrendben:"}</p>
-      <ul class="chips">${speakers().map((id, i) => `<li>${i + 1}. ${name(id)}</li>`).join("")}</ul>${btn("vote", "Szavazás indítása")} ${btn("topic", "Másik témakör")}`;
+      <ul class="chips">${speakers().map((id, i) => `<li>${i + 1}. ${name(id)}</li>`).join("")}</ul><div>${btn("vote", "Szavazás indítása")} ${btn("topic", "Másik témakör")}</div>`;
     if (p === "vote") h += grid() + `<p class="big">Ki a kaméleon${speakers().length < pub.order.length ? " a beszélők közül" : ""}? Szavazzatok a telefonon!</p>
-      <ul class="chips">${pub.order.map(id => `<li class="${votes[id] ? "done" : ""}">${votes[id] ? "✓ " : "… "}${name(id)}</li>`).join("")}</ul>${btn("close", "Lezárás a beérkezett szavazatokkal")}`;
+      <ul class="chips">${pub.order.map(id => `<li class="${votes[id] ? "done" : ""}">${votes[id] ? "" : "… "}${name(id)}</li>`).join("")}</ul>${btn("close", "Lezárás a beérkezett szavazatokkal")}`;
     if (p === "chart") {
       const max = Math.max(1, ...Object.values(pub.tally));
       h += `<div class="chart">${speakers().map(id => `<div class="col"><b>${pub.tally[id]}</b>
         <div class="bar" style="--h:${pub.tally[id] / max}"></div><span>${name(id)}</span></div>`).join("")}</div>`;
     }
     if (p === "verdict") h += `<div class="verdict"><p class="big">A kaméleon nem más, mint<span class="dots"><i>.</i><i>.</i><i>.</i></span></p><h2 class="pop">${name(pub.chameleon)}</h2>
-      <p class="big late">${pub.caught ? "Lebukott! 🎯" : "Megúszta! 🦎"}</p></div>`;
-    if (p === "guess") h += `<div class="split"><section class="wait"><div class="lizard">🦎</div>
+      <p class="big late">${pub.caught ? "Lebukott!" : "Megúszta!"}</p></div>`;
+    if (p === "guess") h += `<div class="split"><section class="wait"><div class="lizard"></div>
       <h2>${name(pub.chameleon)}</h2><p class="big">A kaméleon tippjét várjuk<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
       <p>${pub.caught ? "Ha eltalálja a szót, menti a bőrét." : "Bónuszpont jár érte."}</p>${btn("skip", "Tipp kihagyása")}</section>
       <section>${grid()}</section></div>`;
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
-        `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}`;
-    h += `<button class="ghost qrbtn" data-qr>📱 QR-kód</button>` + resetBtn();
+        `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol><div>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}</div>`;
+    h += `<button class="ghost qrbtn" data-qr>QR-kód</button>` + resetBtn();
     if (h === shown) return;
     render(shown = h, scene);
   }

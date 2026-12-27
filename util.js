@@ -5,10 +5,10 @@ export const pick = a => a[Math.floor(Math.random() * a.length)];
 export function showHelp() {
   const o = document.createElement("div");
   o.id = "help";
-  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;overflow:auto;background:#0a1816;color:#f3f7ee;display:flex;cursor:pointer";
+  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;overflow:auto;background:#120a1f;color:#f6efff;display:flex;cursor:pointer";
   o.innerHTML = `<div class="rules"><h2>Játékszabály</h2>
     <ol>
-      <li>Mindenki látja a titkos szót, egy valaki nem: ő a <b>kaméleon</b> 🦎.</li>
+      <li>Mindenki látja a titkos szót, egy valaki nem: ő a <b>kaméleon</b>.</li>
       <li>Sorban mindenki mond <b>egy szót</b>, ami a titkos szóhoz kapcsolódik. 5 vagy több játékosnál körönként csak 4-en beszélnek.</li>
       <li>Ne legyél túl egyértelmű, nehogy a kaméleon rájöjjön!</li>
       <li>Szavazzatok: ki a kaméleon?</li>
@@ -24,7 +24,7 @@ export function showHelp() {
   o.onclick = () => o.remove();
   document.body.append(o);
 }
-export const helpBtn = '<button class="ghost helpbtn" data-help>❓ Játékszabály</button>';
+export const helpBtn = '<button class="ghost helpbtn" data-help>Játékszabály</button>';
 
 // Két koppintásos megerősítés a véletlen törlés ellen.
 export function confirmTap(b, action) {
