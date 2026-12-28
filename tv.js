@@ -1,6 +1,6 @@
-import { connect, DEMO } from "./db.js?v=8";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=8";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=8";
+import { connect, DEMO } from "./db.js?v=9";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=9";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=9";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -193,18 +193,27 @@ const grid = () => `<div class="grid">${pub.words.map(w =>
 const btn = (c, label, off) => `<button data-c="${c}" ${off ? "disabled" : ""}>${label}</button>`;
 const joinUrl = () => `${location.origin}${location.pathname}?szoba=${code}`;
 
-// QR a későn érkezőknek; az #app-on kívül van, hogy a frissítések ne zárják be.
-function showQr() {
-  const o = document.createElement("div");
-  o.id = "qrpop";
-  // Beágyazott stílus: régi, gyorsítótárazott style.css mellett is a képernyő elé kerüljön.
-  o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#120a1f;color:#f6efff";
-  o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p><ul class="chips">${kickChips()}</ul>`;
-  o.onclick = () => o.remove();
-  document.body.append(o);
-  bindKick(o, b => b.parentNode.remove());
-  new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
+// QR a későn érkezőknek, bal oldali sávban, hogy a szavak látszódjanak.
+// Rámutatásra ideiglenes, kattintásra rögzül. Az #app-on kívül van, így a frissítések nem zárják be.
+function showQr(pin) {
+  let o = $("#qrpop");
+  if (!o) {
+    o = document.createElement("div");
+    o.id = "qrpop";
+    o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol.</p><ul class="chips">${kickChips()}</ul>`;
+    o.onclick = closeQr;
+    document.body.append(o);
+    document.body.classList.add("qrside");
+    bindKick(o, b => b.parentNode.remove());
+    new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
+  }
+  if (pin) o.classList.add("pinned");
 }
+function closeQr() {
+  $("#qrpop")?.remove();
+  document.body.classList.remove("qrside");
+}
+const unhover = () => { if (!$("#qrpop.pinned")) closeQr(); };
 const kickChips = () => ids().map(id => `<li class="k"><button class="ghost kick" data-kick="${id}">${name(id)} ×</button></li>`).join("");
 const bindKick = (root, after) => root.querySelectorAll("[data-kick]").forEach(b => {
   confirmTap(b, () => { kick(b.dataset.kick); after?.(b); });
@@ -219,7 +228,7 @@ const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "Gyerek" : "Felnőtt"} (
 function draw() {
   if (!pub) return;
   const p = pub.phase, list = ids(), scene = `${p}-${pub.round}-${pub.deal}`;
-  if (scene !== $("#app").dataset.scene) $("#qrpop")?.remove();
+  if (scene !== $("#app").dataset.scene) closeQr();
   let h = "";
   if (p === "lobby") {
     const url = joinUrl();
@@ -255,7 +264,13 @@ function draw() {
     render(shown = h, scene);
   }
   bindKick($("#app"));
-  if ($("[data-qr]")) $("[data-qr]").onclick = showQr;
+  const qr = $("[data-qr]");
+  if (qr) {
+    qr.onmouseenter = () => showQr();
+    qr.onmouseleave = unhover;
+    qr.onclick = () => $("#qrpop.pinned") ? closeQr() : showQr(true);
+    if (!qr.matches(":hover")) unhover();
+  }
   if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));
   document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => command("redeal")));

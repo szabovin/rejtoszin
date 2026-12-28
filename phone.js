@@ -1,5 +1,5 @@
-import { connect } from "./db.js?v=8";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=8";
+import { connect } from "./db.js?v=9";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=9";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let secretMode = localStorage.rszSecret === "1";
