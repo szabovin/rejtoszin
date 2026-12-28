@@ -16,8 +16,8 @@ export async function start(code) {
 }
 
 const send = (c, extra) => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now(), ...extra });
-// Függő kérés: aktív játékos kérte, és a játékmester még nem válaszolt rá.
-const asking = id => id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
+// Függő kérés: aktív játékos kérte, és a játékvezető még nem válaszolt rá.
+const asking = id => !pub.locked && id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
 const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
 
 // Egy koppintás = leadva; a többi gomb azonnal letiltódik.
@@ -79,21 +79,31 @@ function draw() {
 
   if (vip && inRound && (p === "clue" || p === "vote")) h += `<button class="ghost" data-redeal>⟲ Kör kihagyása</button>`;
 
+  if (vip && (p === "lobby" || p === "result")) {
+    const max = Math.max(3, Object.values(players).filter(x => (x.g || 0) === (pub.game || 0)).length);
+    const talk = Math.min(pub.talkers || 4, max);
+    h += `<div class="stepper"><p>Beszélők körönként</p>
+      <button class="ghost" data-talk="-1" ${talk <= 3 ? "disabled" : ""}>−</button><b>${talk}</b><button class="ghost" data-talk="1" ${talk >= max ? "disabled" : ""}>+</button></div>`;
+  }
+  if (vip) h += `<button class="ghost" data-c="lock">${pub.locked ? "🔒 Vezetőkérés letiltva" : "🔓 Vezetőkérés engedélyezve"}</button>`;
+
   if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
 
   if (vip) {
     const who = Object.keys(players).filter(asking).sort((a, b) => players[a].ask - players[b].ask)[0];
-    if (who) h = h.replace(me, `${me}<div class="ask"><p><b>${name(who)}</b> átvenné a játékmester szerepet. Átadod?</p>
+    if (who) h = h.replace(me, `${me}<div class="ask"><p><b>${name(who)}</b> átvenné a játékvezető szerepet. Átadod?</p>
       <div><button data-pass="${who}" data-ok="1">Átadom</button> <button class="ghost" data-pass="${who}">Nem</button></div></div>`);
-  } else h += asking(db.uid) ? `<p class="small">Kérés elküldve, várjuk a játékmestert…</p>`
-    : `<button class="ghost small" data-ask>🎩 Legyek én a játékmester</button>`;
-  if (vip && p !== "clue") h = h.replace(me, `${me}<p class="small">🎩 Te vagy a játékmester</p>`);
+  } else h += pub.locked ? `<p class="small">🔒 A játékvezetői szerep le van zárva</p>`
+    : asking(db.uid) ? `<p class="small">Kérés elküldve, várjuk a játékvezetőt…</p>`
+    : `<button class="ghost small" data-ask>🎩 Legyek én a játékvezető</button>`;
+  if (vip && p !== "clue") h = h.replace(me, `${me}<p class="small">🎩 Te vagy a játékvezető</p>`);
 
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
   shown = key;
   render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+  document.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => send("talk", { d: +b.dataset.talk }));
   document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => send("redeal")));
   if ($("#secret")) $("#secret").onchange = e => {
     secretMode = hidden = e.target.checked;

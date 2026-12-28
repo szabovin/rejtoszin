@@ -111,3 +111,7 @@ button.ghost,button.opt{border:2px solid var(--vio)}
 .tv button{margin:.3em}
 .card{border:3px solid var(--vio)}
 .secret input{width:1.2em;height:1.2em;vertical-align:middle;margin-right:6px;accent-color:var(--acc)}
+.tv #app>.gm{position:fixed;top:1.5vh;right:2vw;margin:0;font-size:1.8vh;background:rgba(14,6,28,.7);padding:.35em 1em;border-radius:99px}
+.stepper p{margin-bottom:6px}
+.stepper b{display:inline-block;min-width:2.5em;font-size:1.6rem;vertical-align:middle}
+.stepper button{width:3em;padding:.5em 0;font-size:1.3rem;vertical-align:middle}

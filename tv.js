@@ -17,7 +17,7 @@ export async function start() {
   db.on(`${base}/players`, v => { players = v || {}; ensureVip(); draw(); });
   db.on(`${base}/votes`, v => { votes = v || {}; draw(); checkVotes(); });
   db.on(`${base}/guess`, v => { guess = v; if (v && pub.phase === "guess") finish(v); });
-  db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) c.do === "vip" ? passVip(c.to, c.ok) : command(c.do); });
+  db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) c.do === "vip" ? passVip(c.to, c.ok) : c.do === "talk" ? setTalkers(c.d) : command(c.do); });
   if (pub.phase === "chart") later(showVerdict, CHART_MS);
   if (pub.phase === "verdict") later(() => setPub({ phase: "guess" }), VERDICT_MS);
   draw();
@@ -49,10 +49,23 @@ function ensureVip() {
 // A játékmester válasza egy átadási kérésre.
 function passVip(to, ok) {
   const ask = players[to]?.ask;
-  if (!ask || !ids().includes(to)) return;
+  if (!ask || !ids().includes(to) || (ok && pub.locked)) return;
   setPub({ handled: { ...pub.handled, [to]: ask }, ...(ok ? { vip: to } : {}) });
 }
+// Beszélők száma körönként; a következő osztástól érvényes.
+function setTalkers(d) {
+  if (pub.phase !== "lobby" && pub.phase !== "result") return;
+  const max = Math.max(MIN, ids().length);
+  setPub({ talkers: Math.min(max, Math.max(MIN, Math.min(pub.talkers || SPEAKERS, max) + d)) });
+}
+// Lezárt állapotban nem lehet átvételt kérni; a függő kérések elvesznek.
+function toggleLock() {
+  const handled = { ...pub.handled };
+  for (const id of ids()) if (players[id].ask) handled[id] = players[id].ask;
+  setPub({ locked: !pub.locked, handled });
+}
 function command(c) {
+  if (c === "lock") toggleLock();
   if (c === "start" && (pub.phase === "lobby" || pub.phase === "result")) newRound();
   if (c === "vote" && pub.phase === "clue" && !dealing) setPub({ phase: "vote" });
   if (c === "mode" && (pub.phase === "lobby" || pub.phase === "result")) setPub({ kids: !pub.kids, used: [] });
@@ -72,7 +85,7 @@ async function reset() {
   await db.set(`${base}/private`, null);
   await db.set(`${base}/secret`, null);
   await setPub({
-    phase: "lobby", game: (pub.game || 0) + 1, vip: null, round: 0, used: [], score: null, voted: null, speakers: null, spoke: null, order: null, names: null,
+    phase: "lobby", locked: false, game: (pub.game || 0) + 1, vip: null, round: 0, used: [], score: null, voted: null, speakers: null, spoke: null, order: null, names: null,
     tally: null, chameleon: null, caught: null, word: null, guess: null, gain: null
   });
 }
@@ -100,7 +113,7 @@ async function deal(sameRound, redeal) {
   const spoke = { ...pub.spoke };
   let talk = sameRound && speakers();
   if (!talk) {
-    const turn = order.map(id => [id, (spoke[id] || 0) + Math.random()]).sort((a, b) => a[1] - b[1]).slice(0, SPEAKERS).map(x => x[0]);
+    const turn = order.map(id => [id, (spoke[id] || 0) + Math.random()]).sort((a, b) => a[1] - b[1]).slice(0, pub.talkers || SPEAKERS).map(x => x[0]);
     talk = order.filter(id => turn.includes(id));
     talk.forEach(id => spoke[id] = (spoke[id] || 0) + 1);
   }
@@ -170,6 +183,7 @@ function showQr() {
   new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
 }
 const redealBtn = '<button class="ghost" data-redeal>Kör kihagyása</button>';
+const gmLabel = () => players[pub.vip] || pub.names?.[pub.vip] ? `<p class="gm">Játékvezető: <b>${name(pub.vip)}</b></p>` : "";
 const resetBtn = () => `<button class="ghost reset" data-reset>Újrakezdés</button>`;
 const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "Gyerek" : "Felnőtt"} (váltás)`);
 
@@ -183,7 +197,7 @@ function draw() {
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
       <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
-      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()} ${helpBtn}</div></div>${resetBtn()}`;
+      ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()} ${helpBtn}</div></div>${gmLabel()}${resetBtn()}`;
     if (h === shown) return;
     render(shown = h, scene);
     new QRCode($("#qr"), { text: url, width: 320, height: 320 });
@@ -207,7 +221,7 @@ function draw() {
     if (p === "result") h += grid() + `<p class="big">A szó: <b>${esc(pub.word)}</b>. ${name(pub.chameleon)} tippje: <b>${esc(pub.guess || "nincs")}</b></p>
       <ol class="score">${Object.keys(pub.score).sort((a, b) => pub.score[b] - pub.score[a]).map(id =>
         `<li><span>${name(id)}</span><b>${pub.score[id]}${pub.gain[id] ? ` <i>+${pub.gain[id]}</i>` : ""}</b></li>`).join("")}</ol><div>${btn("start", "Következő kör", list.length < MIN)} ${modeBtn()}</div>`;
-    h += `<button class="ghost qrbtn" data-qr>QR-kód</button>` + resetBtn();
+    h += `<button class="ghost qrbtn" data-qr>QR-kód</button>` + gmLabel() + resetBtn();
     if (h === shown) return;
     render(shown = h, scene);
   }
