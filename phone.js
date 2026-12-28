@@ -1,5 +1,5 @@
-import { connect } from "./db.js?v=10";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=10";
+import { connect } from "./db.js?v=11";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=11";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let menu = false, menuPhase = null; // játékmester menü nyitva-e

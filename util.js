@@ -7,20 +7,22 @@ export function showHelp() {
   o.id = "help";
   o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;overflow:auto;background:#120a1f;color:#f6efff;display:flex;cursor:pointer";
   o.innerHTML = `<div class="rules"><h2>Játékszabály</h2>
+    <p class="intro">A dzsungel lakói egy titkos jelszóról suttognak. Csakhogy beosont közéjük egy <b>kaméleon</b>, aki a jelszót nem ismeri, de úgy tesz, mintha tudná. Leleplezitek, mielőtt kiszagolja?</p>
+    <h3>Egy kör menete</h3>
     <ol>
-      <li>Mindenki látja a titkos szót, egy valaki nem: ő a <b>kaméleon</b>.</li>
-      <li>Sorban mindenki mond <b>egy szót</b>, ami a titkos szóhoz kapcsolódik. Alapból körönként legfeljebb 4-en beszélnek, ezt a játékmester állíthatja.</li>
-      <li>Ne legyél túl egyértelmű, nehogy a kaméleon rájöjjön!</li>
-      <li>Szavazzatok: ki a kaméleon?</li>
-      <li>A kaméleon megtippeli a titkos szót.</li>
+      <li><b>Titok:</b> a TV-n megjelenik egy témakör 16 szóval. A telefonodon látod, melyik a titkos szó. A kaméleon csak annyit lát, hogy ő a kaméleon.</li>
+      <li><b>Célzás:</b> a TV-n látható sorrendben mindenki, aki sorra kerül, mond <b>egyetlen szót</b> a titkos szóról. A kaméleon blöfföl. Alapból legfeljebb 4-en beszélnek, ezt a játékmester állíthatja.</li>
+      <li><b>Szavazás:</b> beszéljétek meg, ki volt gyanús, majd szavazzatok a telefonon a beszélők közül.</li>
+      <li><b>Leleplezés és tipp:</b> a TV mutatja, ki a kaméleon. Ezután ő megtippeli a titkos szót, akkor is, ha megúszta.</li>
     </ol>
+    <p class="intro"><b>Tipp:</b> ha túl egyértelmű vagy, segítesz a kaméleonnak. Ha túl homályos, téged gyanúsítanak. Például a „Zsiráf” szóra a „nyak” túl sok, a „magas” már ravaszabb.</p>
     <h3>Pontok</h3>
     <ul>
-      <li>Lebukott és rosszul tippelt: a többiek +2</li>
+      <li>Lebukott, és rosszul tippelt: mindenki más +2</li>
       <li>Lebukott, de eltalálta a szót: kaméleon +1</li>
       <li>Megúszta (holtversenynél is): kaméleon +2, jó tippért még +1</li>
     </ul>
-    <p>Koppints a bezáráshoz.</p></div>`;
+    <p class="close">Koppints a bezáráshoz.</p></div>`;
   o.onclick = () => o.remove();
   document.body.append(o);
 }

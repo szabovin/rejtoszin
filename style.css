@@ -92,7 +92,7 @@ h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)
 .rules{margin:auto;max-width:900px;padding:24px;text-align:left;font-size:clamp(16px,2.6vh,28px);line-height:1.45}
 .rules h2,.rules h3{color:var(--acc);text-align:center;margin:.6em 0}
 .rules ol,.rules ul{list-style:revert;padding-left:1.4em}
-.rules li{margin:.35em 0}.rules p{text-align:center;opacity:.6;margin-top:1em}
+.rules li{margin:.35em 0}.rules p.intro{text-align:center;margin:.6em 0}.rules p.close{text-align:center;opacity:.6;margin-top:1em}
 
 .phone .small{font-size:.85rem;opacity:.75;align-self:center}
 .ask{background:var(--panel);border:2px solid var(--alt);border-radius:18px;padding:14px;display:grid;gap:10px}
@@ -134,3 +134,6 @@ body.tv.qrside #app{padding-left:31vw;padding-right:2vw}
 .foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
 .phone button.link{background:none;border:0;color:var(--ink);opacity:.75;font-size:.85rem;font-weight:600;padding:.5em .2em;text-decoration:underline;text-underline-offset:3px}
 .phone button.link.danger{color:var(--alt);opacity:1}
+/* TV-n görgetés nélkül kiférjen */
+.tv .rules{max-width:1200px;padding:2vh 3vw;font-size:2.4vh;line-height:1.35}
+.tv .rules h2,.tv .rules h3{margin:.3em 0}
