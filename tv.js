@@ -1,6 +1,6 @@
-import { connect, DEMO } from "./db.js?v=9";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=9";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=9";
+import { connect, DEMO } from "./db.js?v=10";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=10";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=10";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -221,7 +221,7 @@ const bindKick = (root, after) => root.querySelectorAll("[data-kick]").forEach(b
   b.onclick = e => { e.stopPropagation(); tap(); };
 });
 const redealBtn = '<button class="ghost" data-redeal>Kör kihagyása</button>';
-const gmLabel = () => players[pub.vip] || pub.names?.[pub.vip] ? `<p class="gm">Játékvezető: <b>${name(pub.vip)}</b></p>` : "";
+const gmLabel = () => players[pub.vip] || pub.names?.[pub.vip] ? `<p class="gm">Játékmester: <b>${name(pub.vip)}</b></p>` : "";
 const resetBtn = () => `<button class="ghost reset" data-reset>Újrakezdés</button>`;
 const modeBtn = () => btn("mode", `Szavak: ${pub.kids ? "Gyerek" : "Felnőtt"} (váltás)`);
 

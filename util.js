@@ -9,7 +9,7 @@ export function showHelp() {
   o.innerHTML = `<div class="rules"><h2>Játékszabály</h2>
     <ol>
       <li>Mindenki látja a titkos szót, egy valaki nem: ő a <b>kaméleon</b>.</li>
-      <li>Sorban mindenki mond <b>egy szót</b>, ami a titkos szóhoz kapcsolódik. Alapból körönként legfeljebb 4-en beszélnek, ezt a játékvezető állíthatja.</li>
+      <li>Sorban mindenki mond <b>egy szót</b>, ami a titkos szóhoz kapcsolódik. Alapból körönként legfeljebb 4-en beszélnek, ezt a játékmester állíthatja.</li>
       <li>Ne legyél túl egyértelmű, nehogy a kaméleon rájöjjön!</li>
       <li>Szavazzatok: ki a kaméleon?</li>
       <li>A kaméleon megtippeli a titkos szót.</li>

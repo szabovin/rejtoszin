@@ -79,7 +79,6 @@ h1,h2,.big,.code,header span,.me,.tv #app>p{text-shadow:0 2px 8px rgba(0,0,0,.8)
 @media (orientation:portrait){body::before{background-position:center,68% center}}
 
 .tv button.reset{position:fixed;right:2vw;bottom:2vh;font-size:1.8vh;opacity:.75}
-.phone button.reset{align-self:center;margin-top:12px;font-size:.85rem;opacity:.75}
 
 .tv button.qrbtn{position:fixed;left:2vw;bottom:2vh;font-size:1.8vh;opacity:.75}
 #qrbig{background:#fff;padding:16px;border-radius:16px}
@@ -110,9 +109,9 @@ button.ghost,button.opt{border:2px solid var(--vio)}
 .card{border:3px solid var(--vio)}
 .secret input{width:1.2em;height:1.2em;vertical-align:middle;margin-right:6px;accent-color:var(--acc)}
 .tv #app>.gm{position:fixed;top:1.5vh;right:2vw;margin:0;font-size:1.8vh;background:rgba(14,6,28,.7);padding:.35em 1em;border-radius:99px}
-.stepper p{margin-bottom:6px}
-.stepper b{display:inline-block;min-width:2.5em;font-size:1.6rem;vertical-align:middle}
-.stepper button{width:3em;padding:.5em 0;font-size:1.3rem;vertical-align:middle}
+.stepper{display:flex;align-items:center}
+.stepper b{min-width:2.2em;font-size:1.3rem}
+.stepper button{width:2.6em;padding:.45em 0;font-size:1.2rem}
 .chips li.k{background:none;border:0;padding:0}
 .tv .chips .kick{margin:0}
 /* QR oldalsáv: a játéktér arrébb húzódik, nem takarja a szavakat */
@@ -122,3 +121,16 @@ body.tv.qrside #app{padding-left:31vw;padding-right:2vw}
 #qrpop.pinned{pointer-events:auto;cursor:pointer}
 #qrpop #qrbig{width:22vw;max-width:352px}
 #qrbig canvas,#qrbig img{width:100%!important;height:auto!important}
+/* telefon: egy fő gomb, a többi a játékmester menüben és a láblécben */
+.phone button.main{font-size:1.15rem;padding:1em}
+.phone button.menubtn{align-self:center;font-size:.9rem;padding:.55em 1.2em}
+.gmmenu{background:rgba(45,23,77,.95);border:2px solid var(--vio);border-radius:20px;padding:6px 14px}
+.gmmenu>*+*{border-top:1px solid rgba(143,92,255,.35)}
+.gmmenu .set{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.gmmenu .set>button{font-size:.9rem;padding:.55em 1em}
+.gmmenu .pair{display:flex;gap:8px;padding:8px 0}
+.gmmenu .pair button{flex:1;font-size:.9rem;padding:.65em .5em}
+.gmmenu>button.link{display:block;width:100%;padding:12px 0;border-radius:0}
+.foot{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
+.phone button.link{background:none;border:0;color:var(--ink);opacity:.75;font-size:.85rem;font-weight:600;padding:.5em .2em;text-decoration:underline;text-underline-offset:3px}
+.phone button.link.danger{color:var(--alt);opacity:1}
