@@ -1,6 +1,6 @@
-import { connect, DEMO } from "./db.js";
-import { TOPICS, KIDS_TOPICS } from "./words.js";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js";
+import { connect, DEMO } from "./db.js?v=7";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=7";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=7";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;

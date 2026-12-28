@@ -1,4 +1,4 @@
-import { firebaseConfig } from "./config.js";
+import { firebaseConfig } from "./config.js?v=7";
 export const DEMO = !firebaseConfig.apiKey;
 
 export async function connect() {
