@@ -1,5 +1,5 @@
-import { connect } from "./db.js?v=7";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=7";
+import { connect } from "./db.js?v=8";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=8";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let secretMode = localStorage.rszSecret === "1";
@@ -17,7 +17,8 @@ export async function start(code) {
 
 const send = (c, extra) => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now(), ...extra });
 // Függő kérés: aktív játékos kérte, és a játékvezető még nem válaszolt rá.
-const asking = id => !pub.locked && id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
+const out = id => !players[id] || (players[id].g || 0) !== (pub.game || 0) || pub.kicked?.[id] === players[id].t;
+const asking = id => !out(id) && !pub.locked && id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
 const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
 
 // Egy koppintás = leadva; a többi gomb azonnal letiltódik.
@@ -44,7 +45,7 @@ function join() {
 
 function draw() {
   if (!pub || spinning) return;
-  if (!players[db.uid] || (players[db.uid].g || 0) !== (pub.game || 0)) return join();
+  if (out(db.uid)) return join();
   const p = pub.phase, vip = pub.vip === db.uid, inRound = pub.order?.includes(db.uid);
   const vipBtn = (c, l) => vip ? `<button class="ghost" data-c="${c}">${l}</button>` : "";
   const modeBtn = vipBtn("mode", `Szavak: ${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} (váltás)`);
@@ -80,7 +81,7 @@ function draw() {
   if (vip && inRound && (p === "clue" || p === "vote")) h += `<button class="ghost" data-redeal>⟲ Kör kihagyása</button>`;
 
   if (vip && (p === "lobby" || p === "result")) {
-    const max = Math.max(3, Object.values(players).filter(x => (x.g || 0) === (pub.game || 0)).length);
+    const max = Math.max(3, Object.keys(players).filter(id => !out(id)).length);
     const talk = Math.min(pub.talkers || 4, max);
     h += `<div class="stepper"><p>Beszélők körönként</p>
       <button class="ghost" data-talk="-1" ${talk <= 3 ? "disabled" : ""}>−</button><b>${talk}</b><button class="ghost" data-talk="1" ${talk >= max ? "disabled" : ""}>+</button></div>`;
@@ -88,6 +89,8 @@ function draw() {
   if (vip) h += `<button class="ghost" data-c="lock">${pub.locked ? "🔒 Vezetőkérés letiltva" : "🔓 Vezetőkérés engedélyezve"}</button>`;
 
   if (vip) h += `<button class="ghost reset" data-reset>↺ Újrakezdés</button>`;
+
+  h += `<button class="ghost small" data-leave>Kiszállok</button>`;
 
   if (vip) {
     const who = Object.keys(players).filter(asking).sort((a, b) => players[a].ask - players[b].ask)[0];
@@ -103,6 +106,7 @@ function draw() {
   shown = key;
   render(h, `${p}-${pub.round}-${pub.deal}`);
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
+  document.querySelectorAll("[data-leave]").forEach(b => confirmTap(b, () => db.set(`${base}/players/${db.uid}`, null)));
   document.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => send("talk", { d: +b.dataset.talk }));
   document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => send("redeal")));
   if ($("#secret")) $("#secret").onchange = e => {

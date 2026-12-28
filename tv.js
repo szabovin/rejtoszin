@@ -1,6 +1,6 @@
-import { connect, DEMO } from "./db.js?v=7";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=7";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=7";
+import { connect, DEMO } from "./db.js?v=8";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=8";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=8";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -14,7 +14,7 @@ export async function start() {
   secret = await db.get(`${base}/secret`);
   pub = await db.get(`${base}/public`) || { phase: "lobby", round: 0 };
   await db.set(`${base}/public`, pub);
-  db.on(`${base}/players`, v => { players = v || {}; ensureVip(); draw(); });
+  db.on(`${base}/players`, v => { players = v || {}; ensureVip(); prune(); draw(); });
   db.on(`${base}/votes`, v => { votes = v || {}; draw(); checkVotes(); });
   db.on(`${base}/guess`, v => { guess = v; if (v && pub.phase === "guess") finish(v); });
   db.on(`${base}/cmd`, c => { if (c && c.n === pub.n) c.do === "vip" ? passVip(c.to, c.ok) : c.do === "talk" ? setTalkers(c.d) : command(c.do); });
@@ -32,7 +32,7 @@ async function newRoom() {
 }
 
 const later = (f, ms) => { clearTimeout(timer); timer = setTimeout(f, ms); };
-const ids = () => Object.keys(players).filter(id => (players[id].g || 0) === (pub?.game || 0)).sort((a, b) => players[a].t - players[b].t);
+const ids = () => Object.keys(players).filter(id => (players[id].g || 0) === (pub?.game || 0) && pub?.kicked?.[id] !== players[id].t).sort((a, b) => players[a].t - players[b].t);
 const speakers = () => pub.speakers || pub.order;
 const name = id => esc(players[id]?.name ?? pub.names?.[id] ?? "?");
 
@@ -46,6 +46,27 @@ function ensureVip() {
   const first = ids()[0] || null;
   if (pub && first && !ids().includes(pub.vip)) setPub({ vip: first });
 }
+// Kivétel a TV-ről: csak ezt a csatlakozást érvényteleníti, újra be lehet szállni.
+async function kick(id) {
+  if (!players[id]) return;
+  await setPub({ kicked: { ...pub.kicked, [id]: players[id].t } });
+  ensureVip();
+  prune();
+}
+// Kör közben kiszállt játékosok kezelése.
+function prune() {
+  if (!pub?.order || dealing) return;
+  const here = ids(), gone = pub.order.filter(id => !here.includes(id));
+  if (!gone.length) return;
+  if (pub.phase === "guess" && gone.includes(secret.cham)) return finish("");
+  if (pub.phase !== "clue" && pub.phase !== "vote") return;
+  const order = pub.order.filter(id => here.includes(id));
+  if (order.length < MIN) return setPub({ phase: "lobby" });
+  if (gone.includes(secret.cham)) return newRound(false, true);
+  for (const [from, to] of Object.entries(votes)) if (gone.includes(to)) db.set(`${base}/votes/${from}`, null);
+  setPub({ order, speakers: speakers().filter(id => here.includes(id)) }).then(checkVotes);
+}
+
 // A játékmester válasza egy átadási kérésre.
 function passVip(to, ok) {
   const ask = players[to]?.ask;
@@ -97,6 +118,7 @@ async function newRound(sameRound, redeal) {
   if (dealing) return;
   dealing = true;
   try { await deal(sameRound, redeal); } finally { dealing = false; }
+  prune();
 }
 async function deal(sameRound, redeal) {
   const list = sameRound ? pub.order : ids();
@@ -141,7 +163,7 @@ async function tally() {
   if (tallying) return;
   tallying = true;
   const count = Object.fromEntries(speakers().map(id => [id, 0]));
-  Object.values(votes).forEach(v => { if (v in count) count[v]++; });
+  Object.entries(votes).forEach(([from, v]) => { if (pub.order.includes(from) && v in count) count[v]++; });
   await setPub({ phase: "chart", tally: count, voted: { ...votes } });
   tallying = false;
   later(showVerdict, CHART_MS);
@@ -177,11 +199,18 @@ function showQr() {
   o.id = "qrpop";
   // Beágyazott stílus: régi, gyorsítótárazott style.css mellett is a képernyő elé kerüljön.
   o.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#120a1f;color:#f6efff";
-  o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p>`;
+  o.innerHTML = `<div id="qrbig"></div><p class="code">${code}</p><p>Olvasd be, a következő körtől játszol. Koppints a bezáráshoz.</p><ul class="chips">${kickChips()}</ul>`;
   o.onclick = () => o.remove();
   document.body.append(o);
+  bindKick(o, b => b.parentNode.remove());
   new QRCode(o.querySelector("#qrbig"), { text: joinUrl(), width: 320, height: 320 });
 }
+const kickChips = () => ids().map(id => `<li class="k"><button class="ghost kick" data-kick="${id}">${name(id)} ×</button></li>`).join("");
+const bindKick = (root, after) => root.querySelectorAll("[data-kick]").forEach(b => {
+  confirmTap(b, () => { kick(b.dataset.kick); after?.(b); });
+  const tap = b.onclick;
+  b.onclick = e => { e.stopPropagation(); tap(); };
+});
 const redealBtn = '<button class="ghost" data-redeal>Kör kihagyása</button>';
 const gmLabel = () => players[pub.vip] || pub.names?.[pub.vip] ? `<p class="gm">Játékvezető: <b>${name(pub.vip)}</b></p>` : "";
 const resetBtn = () => `<button class="ghost reset" data-reset>Újrakezdés</button>`;
@@ -196,7 +225,7 @@ function draw() {
     const url = joinUrl();
     h = `<h1>Rejtőszín</h1><div class="lobby"><div><div id="qr"></div><p class="code">${code}</p>
       ${DEMO ? `<p>DEMO mód: <a href="${url}" target="_blank" rel="noopener">nyiss játékost új fülön</a></p>` : "<p>Olvasd be a telefonoddal</p>"}</div>
-      <div><h2>Játékosok (${list.length})</h2><ul class="chips">${list.map(id => `<li>${name(id)}</li>`).join("")}</ul>
+      <div><h2>Játékosok (${list.length})</h2><ul class="chips">${kickChips()}</ul>
       ${btn("start", list.length < MIN ? `Még ${MIN - list.length} játékos kell` : "Indulhat!", list.length < MIN)} ${modeBtn()} ${helpBtn}</div></div>${gmLabel()}${resetBtn()}`;
     if (h === shown) return;
     render(shown = h, scene);
@@ -225,6 +254,7 @@ function draw() {
     if (h === shown) return;
     render(shown = h, scene);
   }
+  bindKick($("#app"));
   if ($("[data-qr]")) $("[data-qr]").onclick = showQr;
   if ($("[data-help]")) $("[data-help]").onclick = showHelp;
   document.querySelectorAll("[data-reset]").forEach(b => confirmTap(b, () => command("reset")));

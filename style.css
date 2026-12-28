@@ -115,3 +115,6 @@ button.ghost,button.opt{border:2px solid var(--vio)}
 .stepper p{margin-bottom:6px}
 .stepper b{display:inline-block;min-width:2.5em;font-size:1.6rem;vertical-align:middle}
 .stepper button{width:3em;padding:.5em 0;font-size:1.3rem;vertical-align:middle}
+.chips li.k{background:none;border:0;padding:0}
+.tv .chips .kick{margin:0}
+#qrpop .chips{max-width:90%}
