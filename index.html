@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rejtőszín</title>
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <main id="app">Betöltés…</main>
@@ -13,7 +13,7 @@
   // ?szoba=ABCD → telefon, különben TV
   const room = new URLSearchParams(location.search).get("szoba");
   const fail = e => { console.error(e); document.getElementById("app").textContent = "Hiba: " + e.message; };
-  import(room ? "./phone.js?v=11" : "./tv.js?v=11").then(m => m.start(room?.toUpperCase())).catch(fail);
+  import(room ? "./phone.js?v=12" : "./tv.js?v=12").then(m => m.start(room?.toUpperCase())).catch(fail);
 </script>
 </body>
 </html>
