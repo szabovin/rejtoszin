@@ -1,5 +1,6 @@
-import { connect } from "./db.js?v=13";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=13";
+import { connect } from "./db.js?v=14";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=14";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=14";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let menu = false, menuPhase = null; // játékmester menü nyitva-e
@@ -87,6 +88,12 @@ function draw() {
   let h = me;
 
   if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}`;
+  else if (p === "final") {
+    const sc = pub.score || {}, ranked = Object.keys(sc).sort((a, b) => sc[b] - sc[a]);
+    const mine = (pub.awards || []).filter(a => a.ids.includes(db.uid));
+    h += `<h2>Vége a játéknak!</h2>${sc[db.uid] === undefined ? "" : `<p>${ranked.indexOf(db.uid) + 1}. hely · ${sc[db.uid]} pont</p>`}
+      ${mine.map(a => `<div class="accusers"><p>Díjad:</p><h2>${esc(a.title)}</h2><p>${esc(a.text)}</p></div>`).join("")}${vipBtn("again", "Új játék")}`;
+  }
   else if (!inRound) h += `<h2>Folyik a kör, a következőbe beszállsz.</h2>${vipBtn("start", "Következő kör")}`;
   else if (p === "clue") {
     if (mine?.deal !== pub.deal) return;
@@ -137,6 +144,11 @@ function draw() {
   if ($("[data-menu]")) $("[data-menu]").onclick = () => { menu = !menu; draw(); };
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
   document.querySelectorAll("[data-leave]").forEach(b => confirmTap(b, () => db.set(`${base}/players/${db.uid}`, null)));
+  document.querySelectorAll("[data-end]").forEach(b => confirmTap(b, () => send("end")));
+  if ($("[data-pick]")) $("[data-pick]").onchange = e => {
+    send("pick", { v: e.target.value });
+    if (pub.phase === "clue" || pub.phase === "vote") toast("A következő körtől él.");
+  };
   document.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => {
     send("talk", { d: +b.dataset.talk });
     if (pub.phase === "clue" || pub.phase === "vote") toast("A következő körtől él. Ha azonnal szeretnéd, nyomj „Kör kihagyása” gombot.");
@@ -167,6 +179,13 @@ function gmMenu(p, inRound) {
     const talk = Math.min(pub.talkers || 4, max);
     m += `<div class="set"><span>Beszélők</span><div class="stepper"><button class="ghost" data-talk="-1" ${talk <= 3 ? "disabled" : ""}>−</button><b>${talk}</b><button class="ghost" data-talk="1" ${talk >= max ? "disabled" : ""}>+</button></div></div>`;
   }
+  if (p !== "final") {
+    const opt = (v, label) => `<option value="${esc(v)}" ${(pub.pick || "") === v ? "selected" : ""}>${esc(label)}</option>`;
+    const own = pub.custom || [];
+    m += `<div class="set"><span>Témakör</span><select data-pick>${opt("", "Véletlen")}${own.length ? opt("*own", "Csak saját témák") +
+      `<optgroup label="Saját">${own.map(n => opt("c:" + n, n)).join("")}</optgroup>` : ""}<optgroup label="Beépített">${(pub.kids ? KIDS_TOPICS : TOPICS).map(t => opt("b:" + t.name, t.name)).join("")}</optgroup></select></div>`;
+  }
+  if (pub.played && (p === "result" || p === "lobby")) m += `<div class="pair"><button class="ghost" data-end>Játék lezárása díjakkal</button></div>`;
   m += `<div class="set"><span>Szerep átkérése</span><button class="ghost" data-c="lock">${pub.locked ? "🔒 Letiltva" : "🔓 Engedélyezve"}</button></div>
     <button class="link danger" data-reset>Újrakezdés</button>`;
   return `<div class="gmmenu">${m}</div>`;

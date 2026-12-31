@@ -143,3 +143,40 @@ body.tv.qrside #app{padding-left:31vw;padding-right:2vw}
 #rename{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(14,6,28,.94);display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px}
 #rename form{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}
 #toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;background:var(--panel);border:2px solid var(--alt);border-radius:18px;padding:14px;max-width:448px;margin:auto}
+/* eredménydiagram: a leleplezéskor simán összemegy */
+.chart{transition:height 1.2s ease}
+.chart.small{height:30vh}
+.col .bar{transition:background-color .6s 3.8s}
+.col.cham .bar{background:var(--alt)}
+.verdict:empty{display:none}
+.verdict h2{font-size:11vh}
+/* témaválasztó */
+select{font:inherit;background:var(--panel);color:var(--ink);border:2px solid var(--vio);border-radius:99px;padding:.5em 1em;max-width:100%}
+option,optgroup{background:var(--panel);color:var(--ink)}
+.gmmenu .set select{max-width:60%;font-size:.9rem}
+.tv button.soundbtn{position:fixed;left:2vw;top:1.5vh;margin:0;font-size:1.8vh;padding:.35em 1em;opacity:.75;z-index:8}
+/* speciális témák szerkesztő */
+#editor{position:fixed;top:0;right:0;bottom:0;left:0;z-index:40;overflow:auto;background:#120a1f;padding:3vh 3vw;font-size:18px}
+#editor .bar-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+#editor .file{background:var(--panel);border:2px solid var(--vio);border-radius:99px;padding:.7em 1.4em;cursor:pointer;font-weight:700}
+#editor .file input{position:absolute;opacity:0;width:1px;height:1px}
+#editor .file:focus-within{outline:3px solid var(--acc)}
+#editor .hint{opacity:.7;margin:12px 0}
+#editor .status:not(:empty){background:var(--panel);border-radius:18px;padding:14px;max-width:700px;margin:0 auto 16px}
+#editor .status .bad{color:#ffc94d;font-weight:700}
+#editor .cards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:18px}
+#editor .topic{width:340px;max-width:100%;background:var(--panel);border:3px solid var(--vio);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,background-color .2s}
+#editor .topic.warn{border-color:#ffc94d;background:#4a3310}
+#editor .topic.warn .count{color:#ffc94d;font-weight:700}
+#editor input{width:100%;font-size:1rem;text-align:left;background:#160b24;color:var(--ink);border:2px solid var(--vio);padding:.6em .9em}
+#editor .tname{font-weight:800;font-size:1.2rem}
+#editor .tags{display:flex;flex-wrap:wrap;gap:6px}
+#editor .tags li{background:#160b24;border-radius:99px;padding:3px 4px 3px 12px}
+#editor .tags button{padding:0 .5em;margin:0;background:none;color:var(--alt)}
+#editor .tfoot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#editor .tfoot button{font-size:.8rem;margin:0;padding:.4em .8em}
+/* záróképernyő */
+.awards{display:flex;flex-wrap:wrap;justify-content:center;max-width:100%}
+.awards article{width:28vw;margin:.6vh;background:rgba(45,23,77,.94);border:2px solid var(--vio);border-radius:20px;padding:1.4vh 1vw;animation:pop .6s both}
+.awards h3{color:var(--acc)}.awards h2{color:var(--alt);overflow-wrap:anywhere}
+.score li.win{border-color:var(--acc)}
