@@ -1,5 +1,5 @@
-import { connect } from "./db.js?v=12";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=12";
+import { connect } from "./db.js?v=13";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=13";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let menu = false, menuPhase = null; // játékmester menü nyitva-e
@@ -9,7 +9,7 @@ export async function start(code) {
   document.body.className = "phone";
   db = await connect();
   base = `rooms/${code}`;
-  if (!await db.get(`${base}/host`)) return render(`<h2>Nincs ilyen szoba: ${esc(code)}</h2>`);
+  if (!await db.get(`${base}/host`)) return render(`<h2>Nincs ilyen szoba: ${esc(code)}</h2><p><a href="./">Másik kód megadása</a></p>`);
   db.on(`${base}/public`, v => { pub = v; draw(); });
   db.on(`${base}/players`, v => { players = v || {}; draw(); });
   db.on(`${base}/private/${db.uid}`, v => { mine = v; draw(); });
@@ -20,7 +20,7 @@ const send = (c, extra) => db.set(`${base}/cmd`, { do: c, n: pub.n, t: Date.now(
 // Függő kérés: aktív játékos kérte, és a játékmester még nem válaszolt rá.
 const out = id => !players[id] || (players[id].g || 0) !== (pub.game || 0) || pub.kicked?.[id] === players[id].t;
 const asking = id => !out(id) && !pub.locked && id !== pub.vip && players[id]?.ask && (players[id].g || 0) === (pub.game || 0) && pub.handled?.[id] !== players[id].ask;
-const name = id => esc(pub.names?.[id] ?? players[id]?.name ?? "?");
+const name = id => esc(players[id]?.name ?? pub.names?.[id] ?? "?");
 
 // Egy koppintás = leadva; a többi gomb azonnal letiltódik.
 function tapOnce(kind, save) {
@@ -30,6 +30,39 @@ function tapOnce(kind, save) {
     b.classList.add("sel");
     save(b.dataset[kind]);
   });
+}
+
+const meBtn = (extra = "") => `<button class="me" data-rename>${esc(players[db.uid].name)} ✎${extra}</button>`;
+const bindRename = () => { if ($("[data-rename]")) $("[data-rename]").onclick = rename; };
+
+// A body-ra kerül, így a játék frissülése nem zárja be gépelés közben.
+function rename() {
+  const o = document.createElement("div");
+  o.id = "rename";
+  o.innerHTML = `<form><h2>Új neved</h2><input maxlength="14" value="${esc(players[db.uid].name)}">
+    <button>Mentés</button><button type="button" class="ghost">Mégse</button></form>`;
+  o.querySelector(".ghost").onclick = () => o.remove();
+  o.querySelector("form").onsubmit = e => {
+    e.preventDefault();
+    const n = o.querySelector("input").value.trim();
+    if (n && players[db.uid]) {
+      localStorage.rszName = n;
+      db.set(`${base}/players/${db.uid}`, { ...players[db.uid], name: n });
+    }
+    o.remove();
+  };
+  document.body.append(o);
+  o.querySelector("input").select();
+}
+
+function toast(text) {
+  $("#toast")?.remove();
+  const t = document.createElement("div");
+  t.id = "toast";
+  t.textContent = text;
+  t.onclick = () => t.remove();
+  document.body.append(t);
+  setTimeout(() => t.remove(), 5000);
 }
 
 function join() {
@@ -50,7 +83,7 @@ function draw() {
   const p = pub.phase, vip = pub.vip === db.uid, inRound = pub.order?.includes(db.uid);
   const vipBtn = (c, l) => vip ? `<button class="main" data-c="${c}">${l}</button>` : "";
   if (menuPhase !== p) { menu = false; menuPhase = p; }
-  const me = `<p class="me">${esc(players[db.uid].name)}</p>`;
+  const me = meBtn();
   let h = me;
 
   if (p === "lobby") h += `<h2>Bent vagy! Nézd a TV-t.</h2>${vipBtn("start", "Indítás")}`;
@@ -93,17 +126,21 @@ function draw() {
     const who = Object.keys(players).filter(asking).sort((a, b) => players[a].ask - players[b].ask)[0];
     if (who) h = h.replace(me, `${me}<div class="ask"><p><b>${name(who)}</b> átvenné a játékmester szerepet. Átadod?</p>
       <div><button data-pass="${who}" data-ok="1">Átadom</button> <button class="ghost" data-pass="${who}">Nem</button></div></div>`);
-    h = h.replace(me, `<p class="me">${esc(players[db.uid].name)} · 🎩 játékmester</p>`);
+    h = h.replace(me, meBtn(" · 🎩 játékmester"));
   }
 
   const key = pub.n + h;
   if (key === shown && $(".me")) return;
   shown = key;
   render(h, `${p}-${pub.round}-${pub.deal}`);
+  bindRename();
   if ($("[data-menu]")) $("[data-menu]").onclick = () => { menu = !menu; draw(); };
   document.querySelectorAll("[data-c]").forEach(b => b.onclick = () => send(b.dataset.c));
   document.querySelectorAll("[data-leave]").forEach(b => confirmTap(b, () => db.set(`${base}/players/${db.uid}`, null)));
-  document.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => send("talk", { d: +b.dataset.talk }));
+  document.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => {
+    send("talk", { d: +b.dataset.talk });
+    if (pub.phase === "clue" || pub.phase === "vote") toast("A következő körtől él. Ha azonnal szeretnéd, nyomj „Kör kihagyása” gombot.");
+  });
   document.querySelectorAll("[data-redeal]").forEach(b => confirmTap(b, () => send("redeal")));
   if ($("#secret")) $("#secret").onchange = e => {
     secretMode = hidden = e.target.checked;
@@ -124,11 +161,11 @@ function gmMenu(p, inRound) {
   let m = "";
   if (inRound && (p === "clue" || p === "vote")) m += `<div class="pair">${p === "clue" ? `<button class="ghost" data-c="topic">Másik témakör</button>` : ""}
     <button class="ghost" data-redeal>Kör kihagyása</button></div>`;
-  if (p === "lobby" || p === "result") {
+  if (p === "lobby" || p === "result") m += `<div class="set"><span>Szavak</span><button class="ghost" data-c="mode">${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} ⇄</button></div>`;
+  {
     const max = Math.max(3, Object.keys(players).filter(id => !out(id)).length);
     const talk = Math.min(pub.talkers || 4, max);
-    m += `<div class="set"><span>Szavak</span><button class="ghost" data-c="mode">${pub.kids ? "🧒 Gyerek" : "🧑 Felnőtt"} ⇄</button></div>
-      <div class="set"><span>Beszélők</span><div class="stepper"><button class="ghost" data-talk="-1" ${talk <= 3 ? "disabled" : ""}>−</button><b>${talk}</b><button class="ghost" data-talk="1" ${talk >= max ? "disabled" : ""}>+</button></div></div>`;
+    m += `<div class="set"><span>Beszélők</span><div class="stepper"><button class="ghost" data-talk="-1" ${talk <= 3 ? "disabled" : ""}>−</button><b>${talk}</b><button class="ghost" data-talk="1" ${talk >= max ? "disabled" : ""}>+</button></div></div>`;
   }
   m += `<div class="set"><span>Szerep átkérése</span><button class="ghost" data-c="lock">${pub.locked ? "🔒 Letiltva" : "🔓 Engedélyezve"}</button></div>
     <button class="link danger" data-reset>Újrakezdés</button>`;
@@ -143,7 +180,8 @@ const card = () => `<button id="card" class="card">${hidden ? "🙈" : mine.cham
 function spin() {
   spinning = true; hidden = secretMode; shown = "";
   const deal = pub.deal, words = pub.words;
-  render(`<p class="me">${esc(players[db.uid].name)}</p><div class="card spin" id="s"></div><p>Pörög…</p>`);
+  render(`${meBtn()}<div class="card spin" id="s"></div><p>Pörög…</p>`);
+  bindRename();
   let i = 0;
   const step = () => {
     $("#s").textContent = pick(words);

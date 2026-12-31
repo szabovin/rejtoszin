@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rejtőszín</title>
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <main id="app">Betöltés…</main>
@@ -13,7 +13,20 @@
   // ?szoba=ABCD → telefon, különben TV
   const room = new URLSearchParams(location.search).get("szoba");
   const fail = e => { console.error(e); document.getElementById("app").textContent = "Hiba: " + e.message; };
-  import(room ? "./phone.js?v=12" : "./tv.js?v=12").then(m => m.start(room?.toUpperCase())).catch(fail);
+  const run = () => import(room ? "./phone.js?v=13" : "./tv.js?v=13").then(m => m.start(room?.toUpperCase())).catch(fail);
+  const isPhone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 700;
+  if (room || !isPhone) run();
+  else {
+    document.body.className = "phone";
+    document.getElementById("app").innerHTML = `<h1>Rejtőszín</h1><form id="join">
+      <input id="code" maxlength="4" placeholder="Szobakód" autocomplete="off" autocapitalize="characters" required pattern="[A-Za-z]{4}">
+      <button>Játékos vagyok</button></form><button class="ghost" id="astv">Ez a készülék lesz a TV</button>`;
+    document.getElementById("join").onsubmit = e => {
+      e.preventDefault();
+      location.search = "?szoba=" + document.getElementById("code").value.trim().toUpperCase();
+    };
+    document.getElementById("astv").onclick = run;
+  }
 </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
-import { connect, DEMO } from "./db.js?v=12";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=12";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=12";
+import { connect, DEMO } from "./db.js?v=13";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=13";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=13";
 
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
 let shown = "", db, code, base, pub = null, players = {}, votes = {}, secret = null, guess = null, timer;
@@ -75,7 +75,6 @@ function passVip(to, ok) {
 }
 // Beszélők száma körönként; a következő osztástól érvényes.
 function setTalkers(d) {
-  if (pub.phase !== "lobby" && pub.phase !== "result") return;
   const max = Math.max(MIN, ids().length);
   setPub({ talkers: Math.min(max, Math.max(MIN, Math.min(pub.talkers || SPEAKERS, max) + d)) });
 }

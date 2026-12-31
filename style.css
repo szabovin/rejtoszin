@@ -137,3 +137,9 @@ body.tv.qrside #app{padding-left:31vw;padding-right:2vw}
 /* TV-n görgetés nélkül kiférjen */
 .tv .rules{max-width:1200px;padding:2vh 3vw;font-size:2.4vh;line-height:1.35}
 .tv .rules h2,.tv .rules h3{margin:.3em 0}
+.phone button.me{background:none;border:0;color:var(--ink);font-weight:400;align-self:center;padding:.3em .6em}
+#join{display:flex;flex-direction:column;gap:12px}
+#code{text-transform:uppercase;letter-spacing:.3em}
+#rename{position:fixed;top:0;right:0;bottom:0;left:0;z-index:50;background:rgba(14,6,28,.94);display:flex;align-items:flex-start;justify-content:center;padding:12vh 20px}
+#rename form{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;z-index:60;background:var(--panel);border:2px solid var(--alt);border-radius:18px;padding:14px;max-width:448px;margin:auto}
