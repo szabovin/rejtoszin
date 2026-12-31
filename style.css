@@ -164,6 +164,12 @@ option,optgroup{background:var(--panel);color:var(--ink)}
 #editor .hint{opacity:.7;margin:12px 0}
 #editor .status:not(:empty){background:var(--panel);border-radius:18px;padding:14px;max-width:700px;margin:0 auto 16px}
 #editor .status .bad{color:#ffc94d;font-weight:700}
+#editor .cloud{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin:0 0 14px}
+#editor .cloud .lib{font-size:1.4rem;letter-spacing:.08em;color:var(--acc)}
+#editor .cloud .state{opacity:.8}
+#editor .cloud.bad .state{color:#ffc94d;opacity:1;font-weight:700}
+#editor .cloud .join{width:230px}
+#editor .cloud button{margin:0}
 #editor .cards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:18px}
 #editor .topic{width:340px;max-width:100%;background:var(--panel);border:3px solid var(--vio);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;transition:border-color .2s,background-color .2s}
 #editor .topic.warn{border-color:#ffc94d;background:#4a3310}

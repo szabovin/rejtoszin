@@ -16,6 +16,10 @@ Nyisd meg: http://localhost:8000 , majd a "nyiss játékost új fülön" linkkel
 
 A Firebase config nem titkos, mehet a publikus repóba; a védelmet a szabályok adják.
 
+## Speciális témák
+A TV kezdőképernyőjén szerkeszthetők. Másik eszközről (pl. laptop): nyisd meg az oldalt, „Speciális témák”, és írd be a TV-n látható témakódot.
+A kód ismeretében bárki szerkesztheti a témákat, ezért ne oszd meg nyilvánosan.
+
 ## Szabályok / pontozás
 - Lebukott, rossz tipp: a többiek +2.
 - Lebukott, jó tipp: kaméleon +1.

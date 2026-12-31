@@ -1,9 +1,10 @@
-import { connect, DEMO } from "./db.js?v=14";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=14";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=14";
-import { openEditor, usable } from "./topics.js?v=14";
-import { play, soundButton } from "./sound.js?v=14";
-import { addRound, awards } from "./awards.js?v=14";
+import { connect, DEMO } from "./db.js?v=15";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=15";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=15";
+import { openEditor, usable } from "./topics.js?v=15";
+import { initCloud, onTopics } from "./store.js?v=15";
+import { play, soundButton } from "./sound.js?v=15";
+import { addRound, awards } from "./awards.js?v=15";
 
 let lastPhase = null, lastPlayers = null, lastVotes = 0;
 const MIN = 3, SPEAKERS = 4, CHART_MS = 6000, VERDICT_MS = 8500;
@@ -20,6 +21,8 @@ export async function start() {
   pub.custom = usable().map(t => t.name);
   await db.set(`${base}/public`, pub);
   soundButton();
+  onTopics(syncCustom);
+  initCloud(db);
   db.on(`${base}/players`, v => { players = v || {}; ensureVip(); prune(); draw(); });
   db.on(`${base}/votes`, v => { votes = v || {}; draw(); checkVotes(); });
   db.on(`${base}/guess`, v => { guess = v; if (v && pub.phase === "guess") finish(v); });
@@ -93,13 +96,14 @@ function toggleLock() {
 }
 // Témaválasztás: "" = véletlen, "*own" = saját témák, "c:név" / "b:név" = konkrét. A következő osztástól él.
 function setPick(v) { setPub({ pick: v || null }); }
-function editTopics() {
-  openEditor(() => {
-    const custom = usable().map(t => t.name);
-    const gone = pub.pick && (pub.pick.startsWith("c:") ? !custom.includes(pub.pick.slice(2)) : pub.pick === "*own" && !custom.length);
-    setPub({ custom, ...(gone ? { pick: null } : {}) });
-  });
+// A saját témák listája változott (itt vagy egy másik eszközön).
+function syncCustom() {
+  const custom = usable().map(t => t.name);
+  if (JSON.stringify(custom) === JSON.stringify(pub.custom || [])) return;
+  const gone = pub.pick && (pub.pick.startsWith("c:") ? !custom.includes(pub.pick.slice(2)) : pub.pick === "*own" && !custom.length);
+  setPub({ custom, ...(gone ? { pick: null } : {}) });
 }
+const editTopics = () => openEditor(syncCustom);
 // Játék lezárása díjakkal, illetve új játék ugyanazokkal a játékosokkal.
 function endGame() {
   clearTimeout(timer);

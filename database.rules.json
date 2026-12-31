@@ -19,7 +19,9 @@
         },
         "private": {
           ".write": "root.child('rooms/'+$room+'/host').val() === auth.uid",
-          "$uid": { ".read": "auth.uid === $uid" }
+          "$uid": {
+            ".read": "auth.uid === $uid"
+          }
         },
         "secret": {
           ".read": "root.child('rooms/'+$room+'/host').val() === auth.uid",
@@ -40,6 +42,26 @@
         "cmd": {
           ".read": "root.child('rooms/'+$room+'/host').val() === auth.uid",
           ".write": "root.child('rooms/'+$room+'/public/vip').val() === auth.uid"
+        }
+      }
+    },
+    "libs": {
+      "$lib": {
+        ".read": "auth != null && $lib.length === 8",
+        "$topic": {
+          ".write": "auth != null && $lib.length === 8",
+          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 30",
+          "name": {
+            ".validate": "true"
+          },
+          "words": {
+            "$i": {
+              ".validate": "$i.length <= 3 && newData.isString() && newData.val().length <= 30"
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

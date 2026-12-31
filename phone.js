@@ -1,6 +1,6 @@
-import { connect } from "./db.js?v=14";
-import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=14";
-import { TOPICS, KIDS_TOPICS } from "./words.js?v=14";
+import { connect } from "./db.js?v=15";
+import { $, esc, pick, render, confirmTap, showHelp, helpBtn } from "./util.js?v=15";
+import { TOPICS, KIDS_TOPICS } from "./words.js?v=15";
 
 let db, base, pub, players = {}, mine = null, myVote = null, spun = 0, spinning = false, hidden = false, shown = "";
 let menu = false, menuPhase = null; // játékmester menü nyitva-e

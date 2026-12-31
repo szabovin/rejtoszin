@@ -1,4 +1,4 @@
-import { firebaseConfig } from "./config.js?v=14";
+import { firebaseConfig } from "./config.js?v=15";
 export const DEMO = !firebaseConfig.apiKey;
 
 export async function connect() {
@@ -18,7 +18,7 @@ async function firebase() {
     uid: auth.currentUser.uid,
     get: async p => (await D.get(r(p))).val(),
     set: (p, val) => D.set(r(p), val),
-    on: (p, cb) => D.onValue(r(p), s => cb(s.val()), e => console.error(p, e))
+    on: (p, cb, fail) => D.onValue(r(p), s => cb(s.val()), e => { console.error(p, e); fail?.(e); })
   };
 }
 

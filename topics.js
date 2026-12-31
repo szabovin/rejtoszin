@@ -1,14 +1,8 @@
-// Saját ("speciális") témák: szerkesztő és CSV import. Ennek a TV-nek a böngészőjében tárolódnak.
-import { esc, confirmTap } from "./util.js?v=14";
+// Saját ("speciális") témák: szerkesztő és CSV import. A tárolást és a felhő szinkront a store.js végzi.
+import { esc, confirmTap } from "./util.js?v=15";
+import { loadTopics, saveTopic, dropTopic, newId, libCode, joinLib, onTopics, status } from "./store.js?v=15";
 
-const KEY = "rszTopics", NEED = 16;
-export function loadTopics() {
-  try {
-    const list = JSON.parse(localStorage[KEY] || "[]");
-    return Array.isArray(list) ? list : [];
-  } catch { return []; }
-}
-const save = list => { try { localStorage[KEY] = JSON.stringify(list); } catch (e) { alert("Nem sikerült menteni: " + e.message); } };
+const NEED = 16;
 export const usable = () => loadTopics().filter(t => t.name.trim() && t.words.length >= NEED);
 
 const low = s => s.trim().toLocaleLowerCase("hu");
@@ -54,7 +48,7 @@ function importCsv(list, buffer) {
     if (!name && !word) continue;
     if (!name || !word) { skipped++; continue; }
     let topic = list.find(t => low(t.name) === low(name));
-    if (!topic) list.push(topic = { name, words: [] });
+    if (!topic) list.push(topic = { id: newId(), name, words: [] });
     if (!touched.has(topic)) touched.set(topic, 0);
     if (addWord(topic, word)) touched.set(topic, touched.get(topic) + 1);
     else skipped++;
@@ -79,6 +73,8 @@ export function openEditor(onClose) {
     <label class="file">CSV import<input type="file" accept=".csv,text/csv,text/plain"></label>
     <button class="ghost" data-close>Kész</button></div>
     <p class="hint">Írj be egy szót vagy kifejezést, majd Enter. Legalább ${NEED} szó kell; több esetén körönként véletlen ${NEED} kerül ki. CSV: két oszlop, téma és szó.</p>
+    <form class="cloud"><span>Témakód: <b class="lib"></b></span><span class="state"></span>
+    <input class="join" maxlength="12" placeholder="Másik eszköz kódja" autocomplete="off"><button class="ghost">Csatlakozás</button></form>
     <div class="status"></div><div class="cards"></div>`;
   const cards = o.querySelector(".cards");
 
@@ -95,7 +91,7 @@ export function openEditor(onClose) {
       c.querySelector(".count").textContent = `${topic.words.length} / ${NEED}${short ? "" : " ✓"}`;
       if (!short) c.classList.remove("warn");
     };
-    const commit = () => { if (addWord(topic, input.value)) { save(list); paint(); } input.value = ""; };
+    const commit = () => { if (addWord(topic, input.value)) { saveTopic(topic); paint(); } input.value = ""; };
     const check = () => {
       const short = topic.words.length < NEED;
       c.classList.toggle("warn", short);
@@ -105,13 +101,13 @@ export function openEditor(onClose) {
     tags.onclick = e => {
       const i = e.target.dataset.i;
       if (i === undefined) return;
-      topic.words.splice(+i, 1); save(list); paint(); input.focus();
+      topic.words.splice(+i, 1); saveTopic(topic); paint(); input.focus();
     };
-    title.oninput = () => { topic.name = title.value; save(list); };
+    title.oninput = () => { topic.name = title.value; saveTopic(topic); };
     title.onkeydown = e => { if (e.key === "Enter") input.focus(); };
     c.addEventListener("focusin", () => { c.classList.remove("warn"); paint(); });
     c.addEventListener("focusout", e => { if (!c.contains(e.relatedTarget)) { commit(); check(); } });
-    confirmTap(c.querySelector("[data-del]"), () => { list.splice(list.indexOf(topic), 1); save(list); c.remove(); });
+    confirmTap(c.querySelector("[data-del]"), () => { list.splice(list.indexOf(topic), 1); dropTopic(topic); c.remove(); });
     paint();
     if (topic.words.length) check();
     return c;
@@ -119,8 +115,8 @@ export function openEditor(onClose) {
 
   const paintAll = () => { cards.innerHTML = ""; list.forEach(t => cards.append(card(t))); };
   o.querySelector("[data-new]").onclick = () => {
-    const topic = { name: "", words: [] };
-    list.push(topic); save(list);
+    const topic = { id: newId(), name: "", words: [] };
+    list.push(topic); saveTopic(topic);
     const c = card(topic);
     cards.prepend(c);
     c.querySelector(".tname").focus();
@@ -129,15 +125,33 @@ export function openEditor(onClose) {
     const file = e.target.files[0];
     if (!file) return;
     const result = importCsv(list, await file.arrayBuffer());
-    save(list); paintAll();
+    [...result.touched.keys()].forEach(saveTopic); paintAll();
     o.querySelector(".status").innerHTML = report(result);
     e.target.value = "";
   };
   o.querySelector("[data-close]").onclick = () => {
-    save(list.filter(t => t.name.trim() || t.words.length));
+    list.filter(t => !t.name.trim() && !t.words.length).forEach(dropTopic);
+    stop();
     o.remove();
     onClose();
   };
+  // felhőből érkező változás: csak akkor rajzolunk újra, ha épp nem szerkesztesz egy dobozt
+  const flat = l => JSON.stringify(l.map(t => [t.id, t.name, t.words]).sort());
+  const cloud = () => {
+    o.querySelector(".lib").textContent = libCode().replace(/(.{4})/, "$1-");
+    o.querySelector(".state").textContent = { ok: "Felhőben mentve", connecting: "Kapcsolódás…", error: "A felhő nem elérhető (publikáltad a Firebase szabályokat?)" }[status()];
+    o.querySelector(".cloud").classList.toggle("bad", status() === "error");
+    const fresh = loadTopics();
+    if (!cards.contains(document.activeElement) && flat(fresh) !== flat(list)) { list.splice(0, list.length, ...fresh); paintAll(); }
+  };
+  const stop = onTopics(cloud);
+  o.querySelector(".cloud").onsubmit = e => {
+    e.preventDefault();
+    const field = o.querySelector(".join");
+    if (joinLib(field.value)) { field.value = ""; field.blur(); }
+    else o.querySelector(".state").textContent = "Adj meg egy másik, 8 karakteres témakódot.";
+  };
   paintAll();
+  cloud();
   document.body.append(o);
 }
